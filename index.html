@@ -8,9 +8,10 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
-<meta name="theme-color" content="#103977">
-<link rel="stylesheet" href="style.css?v=juga-2">
-<link rel="stylesheet" href="dashboard.css?v=juga-2">
+<meta name="theme-color" content="#133b40">
+<link rel="stylesheet" href="style.css?v=atelier-1">
+<link rel="stylesheet" href="dashboard.css?v=atelier-1">
+<link rel="stylesheet" href="design.css?v=atelier-1">
 <script>if (localStorage.getItem('fusiona-theme') !== 'sombre') document.documentElement.dataset.theme = 'clair';</script>
 </head>
 <body>
@@ -18,7 +19,7 @@
   <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav nav-tools">☰ Menu</button>
   <div class="logo"><img class="juga-logo" src="juga-logo.png" alt="Juga"></div>
   <nav id="main-nav" aria-label="Navigation principale">
-    <button id="n-dash" class="on" onclick="go('dash')">Tableau de bord</button>
+    <button id="n-dash" aria-current="page" class="on" onclick="go('dash')">Tableau de bord</button>
     <button id="n-new" onclick="go('new')">Nouvel article</button>
     <button id="n-stock" onclick="go('stock')">Mon stock</button>
   </nav>
@@ -42,11 +43,11 @@
 </section>
 <section class="pg on" id="p-dash">
   <section class="activity-chart" aria-label="Ventes cumulées par heure">
-    <h2>Ventes du jour</h2>
+    <h2>Ventes du jour</h2><strong id="hour-total"></strong>
     <div class="chart-key"><span>Aujourd’hui</span><span>Hier</span></div>
     <div id="hour-chart"></div>
   </section>
-  <h2 class="overview-title">Votre aperçu</h2>
+  <h2 class="overview-title">Activité commerciale</h2>
   <label class="overview-period">Plage de dates
     <select id="volume-period"><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select>
   </label>
@@ -98,6 +99,7 @@
     <button type="button" class="drop" id="drop">Glisse tes photos ici ou clique pour en ajouter</button>
     <input id="file" type="file" accept="image/*" multiple hidden>
     <div class="th" id="th"></div>
+    <button class="btn s studio-launch" id="studio-open" type="button">Préparer une photo</button>
     <span class="lb">Prix et rentabilité</span>
     <label>Source d'achat (facultatif)</label><input id="source" list="srcl" placeholder="Friperie, vide-grenier, Leboncoin..."><datalist id="srcl"><option value="Friperie"><option value="Vide-grenier"><option value="Leboncoin"><option value="Vinted"><option value="Autre"></datalist>
     <div class="g2">
@@ -161,13 +163,36 @@
 </section>
 </main>
 <div id="toast"></div>
+<dialog id="photo-studio" aria-labelledby="studio-title">
+  <div class="studio-head"><h2 id="studio-title">Atelier photo</h2><button class="ic" id="studio-close" aria-label="Fermer">×</button></div>
+  <div class="studio-layout"><div class="studio-stage">
+    <p id="studio-empty">Choisis une photo ou une vidéo de ton article.</p>
+    <canvas id="studio-view" hidden aria-label="Aperçu de la photo préparée"></canvas>
+    <video id="studio-video" controls playsinline preload="auto" hidden></video>
+  </div><div class="studio-panel">
+    <label for="studio-file">Photo ou vidéo</label><input id="studio-file" type="file" accept="image/*,video/*">
+    <button id="studio-frame" class="btn s" hidden>Utiliser cette image de la vidéo</button>
+    <fieldset id="studio-tools" disabled><legend>Fond de l’annonce</legend>
+      <div class="studio-swatches">
+      <label><input type="radio" name="backdrop" value="carpet" checked><span class="sw-carpet"></span>Moquette grise</label>
+      <label><input type="radio" name="backdrop" value="oak"><span class="sw-oak"></span>Sol bois</label>
+      <label><input type="radio" name="backdrop" value="plain"><span class="sw-plain"></span>Fond uni</label></div>
+      <label for="studio-color">Couleur du fond uni</label><input id="studio-color" type="color" value="#f4f1ea">
+      <label for="studio-brush">Corriger le contour</label><select id="studio-brush"><option value="erase">Effacer du fond</option><option value="restore">Restaurer l’article</option></select>
+      <label for="studio-size">Taille du pinceau</label><input type="range" id="studio-size" min="1" max="18" value="4">
+      <div class="row"><button id="studio-undo" class="btn s p">Annuler le trait</button><button id="studio-before" class="btn s p" aria-pressed="false">Voir l’original</button></div>
+    </fieldset>
+    <p id="studio-status" role="status"></p><div class="row"><button class="btn" id="studio-use" disabled>Ajouter à la fiche</button><button class="btn s" id="studio-download" disabled>Télécharger le JPG</button></div>
+  </div></div></dialog>
 <dialog id="sale-dialog"><form id="sale-form"><h2>Enregistrer une vente</h2><p id="sale-name"></p>
   <label for="sale-price">Prix de vente réel (€)</label><input id="sale-price" required type="number" min="0" step="0.01">
   <div class="preview-metric"><span>Coût total</span><b id="sale-cost"></b></div>
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="app.js?v=juga-2"></script>
-<script src="equipe.js?v=juga-2"></script>
+<script src="analytics.js?v=atelier-1"></script>
+<script src="app.js?v=atelier-1"></script>
+<script src="equipe.js?v=atelier-1"></script>
+<script src="studio.js?v=atelier-1"></script>
 </body>
 </html>
