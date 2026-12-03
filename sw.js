@@ -1,6 +1,6 @@
 const prefix = 'fusiona-' + self.registration.scope + '-';
-const cacheName = prefix + 'chat-1';
-const files = ['./', 'index.html', 'style.css?v=chat-1', 'dashboard.css?v=chat-1', 'app.js?v=chat-1', 'equipe.js?v=chat-1', 'analytics.js?v=chat-1', 'studio.js?v=chat-1', 'design.css?v=chat-1', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=chat-1','search.js?v=chat-1','planning.js?v=chat-1','workspace.css?v=chat-1','menus.js?v=chat-1','chat.js?v=chat-1','manifest.json', 'juga-logo.png', 'juga-icon.png'];
+const cacheName = prefix + 'chat-2';
+const files = ['./', 'index.html', 'style.css?v=chat-2', 'dashboard.css?v=chat-2', 'app.js?v=chat-2', 'equipe.js?v=chat-2', 'analytics.js?v=chat-2', 'studio.js?v=chat-2', 'design.css?v=chat-2', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=chat-2','search.js?v=chat-2','planning.js?v=chat-2','workspace.css?v=chat-2','menus.js?v=chat-2','messagerie.sql','chat.js?v=chat-2','manifest.json', 'juga-logo.png', 'juga-icon.png'];
 const shell = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {

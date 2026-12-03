@@ -18,6 +18,10 @@ create table if not exists public.juga_typing (
 alter table public.juga_messages enable row level security;
 alter table public.juga_typing enable row level security;
 revoke all on public.juga_messages,public.juga_typing from public,anon,authenticated;
+do $$ begin
+  execute format('grant usage on sequence %s to authenticated',
+    pg_get_serial_sequence('public.juga_messages','seq')::regclass);
+end $$;
 grant select,insert(request_id,author,body,user_id) on public.juga_messages to authenticated;
 grant select,insert(user_id,author,touched_at),update(user_id,author,touched_at) on public.juga_typing to authenticated;
 drop policy if exists chat_account on public.juga_messages;
@@ -33,4 +37,5 @@ do $$ declare t text; begin
     end if;
   end loop;
 end $$;
+notify pgrst, 'reload schema';
 commit;
