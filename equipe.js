@@ -184,6 +184,7 @@ function receiveStock(change) {
   persist(); refreshStockViews();
 }
 function teamConnect() {
+  if(typeof chatConnect==='function')chatConnect();
   const account=uid || (GUEST?'guest':null);
   if(teamAccount===account) return;
   teamAccount=account; teamRevision++;

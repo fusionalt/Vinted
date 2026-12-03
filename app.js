@@ -111,7 +111,7 @@ function go(page) {
       else button.removeAttribute('aria-current');
     }
   }
-  const renders = {dash, stock, new:previewArticle, today, verdict, budget, watch:()=>drawWatch(),plan:()=>renderPlanning()};
+  const renders = {dash, stock, new:previewArticle, today, verdict, budget, watch:()=>drawWatch(),plan:()=>renderPlanning(),chat:()=>chatOpen()};
   renders[page]?.();
   if (typeof teamPage === 'function') teamPage(page);
   if (entering) {
@@ -394,7 +394,7 @@ addEventListener('beforeunload',e=>{if(GUEST&&MEM.length){e.preventDefault();e.r
 const newBud=()=>({events:[],viseur:[],apports:[],depenses:[],plafond:0,ventes:true});let BUD=newBud(),bq=null,BLOADED=false,bTry=false;S.bs='Envie';
 mk('budget',`<div id='b-out'></div>`);
 const nbb=document.createElement('button');nbb.id='n-budget';nbb.textContent='Budget';nbb.onclick=()=>go('budget');navEl.appendChild(nbb);
-const HERO={plan:['Planning','Organisez vos achats, vos photos et vos expéditions.'],watch:['Tableau','Compare tes prochains achats avant de les ajouter au stock.'],dash:['Tableau de bord','Ta performance en un coup d’œil'],today:['Aujourd’hui','Ce qui demande ton attention'],verdict:['Verdict d’achat','Faut-il acheter à ce prix ?'],new:['Nouvel article','Ajoute ton article et prépare l’annonce'],stock:['Mon stock','Tout ce que tu as en vente'],budget:['Budget','Ton porte-monnaie et tes dépenses']};
+const HERO={chat:['Messagerie','Conversation entre Gatien et Jules'],plan:['Planning','Organisez vos achats, vos photos et vos expéditions.'],watch:['Tableau','Compare tes prochains achats avant de les ajouter au stock.'],dash:['Tableau de bord','Ta performance en un coup d’œil'],today:['Aujourd’hui','Ce qui demande ton attention'],verdict:['Verdict d’achat','Faut-il acheter à ce prix ?'],new:['Nouvel article','Ajoute ton article et prépare l’annonce'],stock:['Mon stock','Tout ce que tu as en vente'],budget:['Budget','Ton porte-monnaie et tes dépenses']};
 document.querySelectorAll('.pg').forEach(s=>{const h=HERO[s.id.slice(2)];if(h){const d=document.createElement('div');d.className='hero';d.innerHTML=`<h1>${h[0]}</h1><p>${h[1]}</p>`;s.prepend(d)}});
 document.body.dataset.pg='dash';
 async function loadBud(){

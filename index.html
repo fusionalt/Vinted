@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
 <meta name="theme-color" content="#60362e">
-<link rel="stylesheet" href="style.css?v=agenda-2">
-<link rel="stylesheet" href="dashboard.css?v=agenda-2">
-<link rel="stylesheet" href="design.css?v=agenda-2">
-<link rel="stylesheet" href="workspace.css?v=agenda-2">
+<link rel="stylesheet" href="style.css?v=chat-1">
+<link rel="stylesheet" href="dashboard.css?v=chat-1">
+<link rel="stylesheet" href="design.css?v=chat-1">
+<link rel="stylesheet" href="workspace.css?v=chat-1">
 <script>if (localStorage.getItem('fusiona-theme') !== 'sombre') document.documentElement.dataset.theme = 'clair';</script>
 </head>
 <body>
@@ -48,6 +48,7 @@
   <nav id="main-nav" aria-label="Navigation principale">
     <button id="n-dash" aria-current="page" class="on" onclick="go('dash')">Tableau de bord</button>
     <button id="n-new" onclick="go('new')">Nouvel article</button>
+    <button id="n-chat" onclick="go('chat')">Messagerie</button>
     <button id="n-plan" onclick="go('plan')">Planning</button>
     <button id="n-stock" onclick="go('stock')">Mon stock</button>
   </nav>
@@ -57,6 +58,12 @@
 <div class="workspace-bar"><button class="stock-link" id="search-open" aria-haspopup="dialog">Rechercher dans Juga <kbd>Q</kbd></button>
 <div id="team-switch" role="group" aria-label="Espaces de travail"><button data-member="">En commun</button><button data-member="Gatien">Gatien</button><button data-member="Jules">Jules</button></div></div>
 
+<section class="pg" id="p-chat">
+ <div class="card chat-card"><p id="chat-status" role="status"></p><div id="chat-room" hidden>
+ <label for="chat-author">Sur cet appareil, j’écris en tant que</label><select id="chat-author"><option value="">Choisir mon prénom</option><option>Gatien</option><option>Jules</option></select>
+ <button type="button" class="btn s p" id="chat-older" hidden>Messages précédents</button>
+ <div id="chat-log" aria-label="Historique de la conversation"></div><small id="chat-typing" role="status"></small>
+ <form id="chat-form"><label for="chat-text">Message</label><textarea id="chat-text" rows="2" maxlength="2000" placeholder="Écris à ton binôme…"></textarea><button class="btn" id="chat-send">Envoyer</button></form></div></div></section>
 <section class="pg" id="p-plan">
   <div class="card plan-shell"><div class="plan-toolbar">
     <div class="row"><button id="plan-prev" class="ic" aria-label="Période précédente">‹</button><button id="plan-today" class="btn s p">Aujourd’hui</button><button id="plan-next" class="ic" aria-label="Période suivante">›</button></div>
@@ -239,13 +246,14 @@
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="analytics.js?v=agenda-2"></script>
-<script src="app.js?v=agenda-2"></script>
-<script src="equipe.js?v=agenda-2"></script>
-<script src="studio.js?v=agenda-2"></script>
-<script src="counters.js?v=agenda-2"></script>
-<script src="search.js?v=agenda-2"></script>
-<script src="planning.js?v=agenda-2"></script>
-<script src="menus.js?v=agenda-2"></script>
+<script src="analytics.js?v=chat-1"></script>
+<script src="app.js?v=chat-1"></script>
+<script src="equipe.js?v=chat-1"></script>
+<script src="studio.js?v=chat-1"></script>
+<script src="counters.js?v=chat-1"></script>
+<script src="search.js?v=chat-1"></script>
+<script src="planning.js?v=chat-1"></script>
+<script src="menus.js?v=chat-1"></script>
+<script src="chat.js?v=chat-1"></script>
 </body>
 </html>

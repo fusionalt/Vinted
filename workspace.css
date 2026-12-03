@@ -64,3 +64,8 @@ select:not([multiple]){appearance:none;padding-right:2rem!important;background-i
 .tint-choice:first-child{border-radius:12px;padding:4px 8px}.tint-choice[aria-pressed=true]{outline:2px solid var(--t);outline-offset:1px}
 #event-colors .custom-tint{display:flex;align-items:center;gap:8px}#event-tint{width:44px;height:30px;padding:2px;cursor:pointer}
 .mini-event{border-left-color:var(--line,var(--brand))}
+#n-chat::before{content:'✉'}.chat-card{max-width:780px}.chat-card [hidden]{display:none}
+#chat-author{font:inherit;color:var(--t);background:var(--s);border:1px solid var(--l);border-radius:8px;padding:8px}
+#chat-log{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:48dvh;overflow:auto;padding:12px 0;margin-top:12px;border-block:1px solid var(--l)}
+.chat-bubble{align-self:start;max-width:85%;padding:8px 12px;border-radius:12px;background:var(--s2);color:var(--t)}
+.chat-bubble.mine{align-self:end;background:var(--active)}.chat-bubble p{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}.chat-bubble small,#chat-typing{color:var(--m)}#chat-typing{display:block;min-height:1.6em}
