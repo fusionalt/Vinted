@@ -24,6 +24,11 @@ function teamRender() {
   $('team-heading').textContent = teamMember || 'En commun';
   $('team-total').textContent = eur(teamContributions(teamMember) + BUD.apports.filter(inWorkspace).reduce((s,a)=>s+a.montant,0));
   const rows = teamRows.filter(row => !teamMember || row.member === teamMember);
+  const day = new Date();
+  $('day-date').textContent=day.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
+  const openTasks=rows.filter(row=>row.kind==='task' && !row.done);
+  $('day-tasks').replaceChildren(...(openTasks.length?openTasks.slice(0,3).map(row=>teamNode('li',row.label)):
+    [teamNode('li',teamReady?'Aucune tâche en attente.':teamStatus || 'Chargement des tâches…')]));
   const tasks = $('team-tasks'), ledger = $('team-ledger');
   tasks.replaceChildren(); ledger.replaceChildren();
   const finished=teamNode('details','');
@@ -91,6 +96,7 @@ function selectWorkspace(member){
     $(id).value=member; $(id).disabled=!!member;
   }
   go(document.body.dataset.pg||'dash');
+  if(switched)teamRender();
   if(switched)animateData(document.body.dataset.pg||'dash');
   teamConnect();
 }

@@ -501,7 +501,7 @@ const compactNav=matchMedia('(max-width: 1024px)');
 const navToggle=$('nav-toggle');
 function setMenu(open){
   navToggle.setAttribute('aria-expanded',String(open));
-  navToggle.textContent=open?'× Fermer':'☰ Menu';
+  navToggle.textContent=open?'Fermer':'Options';
 }
 navToggle.onclick=()=>setMenu(navToggle.getAttribute('aria-expanded')!=='true');
 compactNav.addEventListener('change',()=>setMenu(false));

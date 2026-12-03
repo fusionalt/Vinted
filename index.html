@@ -8,10 +8,10 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
-<meta name="theme-color" content="#183e30">
-<link rel="stylesheet" href="style.css?v=verre-2">
-<link rel="stylesheet" href="dashboard.css?v=verre-2">
-<link rel="stylesheet" href="design.css?v=verre-2">
+<meta name="theme-color" content="#60362e">
+<link rel="stylesheet" href="style.css?v=corail-1">
+<link rel="stylesheet" href="dashboard.css?v=corail-1">
+<link rel="stylesheet" href="design.css?v=corail-1">
 <script>if (localStorage.getItem('fusiona-theme') !== 'sombre') document.documentElement.dataset.theme = 'clair';</script>
 </head>
 <body>
@@ -42,7 +42,7 @@
 })();
 </script>
 <header>
-  <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav nav-tools">☰ Menu</button>
+  <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tools">Options</button>
   <div class="logo"><img class="juga-logo" src="juga-logo.png" alt="Juga"></div>
   <nav id="main-nav" aria-label="Navigation principale">
     <button id="n-dash" aria-current="page" class="on" onclick="go('dash')">Tableau de bord</button>
@@ -52,7 +52,7 @@
   <div class="row" id="nav-tools"><button class="ic" id="motion-toggle" aria-label="Forcer les animations" aria-pressed="false">✦</button><button class="ic" id="sound-toggle" aria-label="Son des compteurs" aria-pressed="false">♪</button><button class="ic" onclick="theme()" aria-label="Changer de thème">◐</button></div>
 </header>
 <main>
-<div class="workspace-bar"><button class="stock-link" onclick="go('stock'); document.getElementById('q').focus()">⌕　Rechercher dans mon stock</button>
+<div class="workspace-bar"><button class="stock-link" id="search-open" aria-haspopup="dialog">Rechercher dans Juga <kbd>Q</kbd></button>
 <div id="team-switch" role="group" aria-label="Espaces de travail"><button data-member="">En commun</button><button data-member="Gatien">Gatien</button><button data-member="Jules">Jules</button></div></div>
 
 <section class="pg" id="p-watch">
@@ -68,11 +68,13 @@
   <div id="watch-list" tabindex="0" role="region" aria-label="Tableau des achats à comparer"></div></div>
 </section>
 <section class="pg on" id="p-dash">
+  <div class="dash-lead">
   <section class="activity-chart" aria-label="Ventes cumulées par heure">
     <h2>Ventes du jour</h2><strong id="hour-total"></strong>
     <div class="chart-key"><span>Aujourd’hui</span><span>Hier</span></div>
     <div id="hour-chart"></div>
   </section>
+  <aside class="card day-card"><div class="day-heading"><time id="day-date"></time><button class="btn s p" onclick="go('today')">Aujourd’hui ↗</button></div><h2>À faire</h2><ul id="day-tasks"></ul><button class="day-link" onclick="openTeam(teamMember)">Tâches et apports →</button></aside></div>
   <h2 class="overview-title">Activité commerciale</h2>
   <label class="overview-period">Plage de dates
     <select id="volume-period"><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select>
@@ -189,6 +191,9 @@
 </section>
 </main>
 <div id="toast"></div>
+<dialog id="global-search" aria-labelledby="search-title"><div class="search-head"><h2 id="search-title">Recherche</h2><button class="ic" aria-label="Fermer la recherche" onclick="this.closest('dialog').close()">×</button></div>
+<input id="search-input" type="search" role="combobox" aria-label="Rechercher dans Juga" aria-autocomplete="list" aria-expanded="true" aria-controls="search-results" placeholder="Article, marque, page, espace…" autocomplete="off">
+<div id="search-results" role="listbox" aria-label="Suggestions"></div></dialog>
 <dialog id="photo-studio" aria-labelledby="studio-title">
   <div class="studio-head"><h2 id="studio-title">Atelier photo</h2><button class="ic" id="studio-close" aria-label="Fermer">×</button></div>
   <div class="studio-layout"><div class="studio-stage">
@@ -216,10 +221,11 @@
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="analytics.js?v=verre-2"></script>
-<script src="app.js?v=verre-2"></script>
-<script src="equipe.js?v=verre-2"></script>
-<script src="studio.js?v=verre-2"></script>
-<script src="counters.js?v=verre-2"></script>
+<script src="analytics.js?v=corail-1"></script>
+<script src="app.js?v=corail-1"></script>
+<script src="equipe.js?v=corail-1"></script>
+<script src="studio.js?v=corail-1"></script>
+<script src="counters.js?v=corail-1"></script>
+<script src="search.js?v=corail-1"></script>
 </body>
 </html>
