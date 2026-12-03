@@ -1,6 +1,6 @@
 const prefix = 'fusiona-' + self.registration.scope + '-';
-const cacheName = prefix + 'corail-1';
-const files = ['./', 'index.html', 'style.css?v=corail-1', 'dashboard.css?v=corail-1', 'app.js?v=corail-1', 'equipe.js?v=corail-1', 'analytics.js?v=corail-1', 'studio.js?v=corail-1', 'design.css?v=corail-1', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=corail-1','search.js?v=corail-1','manifest.json', 'juga-logo.png', 'juga-icon.png'];
+const cacheName = prefix + 'agenda-1';
+const files = ['./', 'index.html', 'style.css?v=agenda-1', 'dashboard.css?v=agenda-1', 'app.js?v=agenda-1', 'equipe.js?v=agenda-1', 'analytics.js?v=agenda-1', 'studio.js?v=agenda-1', 'design.css?v=agenda-1', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=agenda-1','search.js?v=agenda-1','planning.js?v=agenda-1','workspace.css?v=agenda-1','manifest.json', 'juga-logo.png', 'juga-icon.png'];
 const shell = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {

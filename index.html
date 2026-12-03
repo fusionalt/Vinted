@@ -9,9 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
 <meta name="theme-color" content="#60362e">
-<link rel="stylesheet" href="style.css?v=corail-1">
-<link rel="stylesheet" href="dashboard.css?v=corail-1">
-<link rel="stylesheet" href="design.css?v=corail-1">
+<link rel="stylesheet" href="style.css?v=agenda-1">
+<link rel="stylesheet" href="dashboard.css?v=agenda-1">
+<link rel="stylesheet" href="design.css?v=agenda-1">
+<link rel="stylesheet" href="workspace.css?v=agenda-1">
 <script>if (localStorage.getItem('fusiona-theme') !== 'sombre') document.documentElement.dataset.theme = 'clair';</script>
 </head>
 <body>
@@ -47,14 +48,20 @@
   <nav id="main-nav" aria-label="Navigation principale">
     <button id="n-dash" aria-current="page" class="on" onclick="go('dash')">Tableau de bord</button>
     <button id="n-new" onclick="go('new')">Nouvel article</button>
+    <button id="n-plan" onclick="go('plan')">Planning</button>
     <button id="n-stock" onclick="go('stock')">Mon stock</button>
   </nav>
-  <div class="row" id="nav-tools"><button class="ic" id="motion-toggle" aria-label="Forcer les animations" aria-pressed="false">✦</button><button class="ic" id="sound-toggle" aria-label="Son des compteurs" aria-pressed="false">♪</button><button class="ic" onclick="theme()" aria-label="Changer de thème">◐</button></div>
+  <div class="row" id="nav-tools"><button class="ic" id="motion-toggle" aria-label="Forcer les animations" aria-pressed="false">✦</button><button class="ic" id="sound-toggle" aria-label="Son des compteurs" aria-pressed="false">♪</button><label class="palette-control">Palette <select id="palette"><option value="corail">Corail</option><option value="lagune">Lagune</option><option value="lavande">Lavande</option><option value="nuit">Nuit</option></select></label></div>
 </header>
 <main>
 <div class="workspace-bar"><button class="stock-link" id="search-open" aria-haspopup="dialog">Rechercher dans Juga <kbd>Q</kbd></button>
 <div id="team-switch" role="group" aria-label="Espaces de travail"><button data-member="">En commun</button><button data-member="Gatien">Gatien</button><button data-member="Jules">Jules</button></div></div>
 
+<section class="pg" id="p-plan">
+  <div class="card plan-shell"><div class="plan-toolbar">
+    <div class="row"><button id="plan-prev" class="ic" aria-label="Période précédente">‹</button><button id="plan-today" class="btn s p">Aujourd’hui</button><button id="plan-next" class="ic" aria-label="Période suivante">›</button></div>
+    <h2 id="plan-period"></h2><div class="row" id="plan-modes"><button class="chip" data-mode="jour">Jour</button><button class="chip" data-mode="semaine">Semaine</button><button class="chip" data-mode="mois">Mois</button></div><button id="plan-add" class="btn">+ Événement</button></div>
+    <p class="note" id="plan-status"></p><div id="plan-scroll"><div id="plan-grid"></div></div></div></section>
 <section class="pg" id="p-watch">
   <div class="card watch-banner"><div><span class="lb">Budget disponible</span><strong id="watch-balance"></strong></div><div><span class="lb">Acheter en priorité</span><strong id="watch-first"></strong></div></div>
   <details class="card watch-entry"><summary>Ajouter un article</summary>
@@ -70,11 +77,14 @@
 <section class="pg on" id="p-dash">
   <div class="dash-lead">
   <section class="activity-chart" aria-label="Ventes cumulées par heure">
-    <h2>Ventes du jour</h2><strong id="hour-total"></strong>
+    <div class="sales-ring" id="sales-ring"><span><b id="sold-share">0 %</b>du stock vendu</span></div><h2>Ventes du jour</h2><strong id="hour-total"></strong>
     <div class="chart-key"><span>Aujourd’hui</span><span>Hier</span></div>
     <div id="hour-chart"></div>
   </section>
-  <aside class="card day-card"><div class="day-heading"><time id="day-date"></time><button class="btn s p" onclick="go('today')">Aujourd’hui ↗</button></div><h2>À faire</h2><ul id="day-tasks"></ul><button class="day-link" onclick="openTeam(teamMember)">Tâches et apports →</button></aside></div>
+  <aside class="card day-card"><div class="day-heading"><time id="day-date"></time><button class="btn s p" onclick="go('today')">Aujourd’hui ↗</button></div><div id="agenda-week" aria-label="Cette semaine"></div><div id="agenda-mini"></div><button class="day-link" onclick="go('plan')">Ouvrir le planning →</button><h2>À faire</h2><ul id="day-tasks"></ul><button class="day-link" onclick="openTeam(teamMember)">Tâches et apports →</button></aside></div>
+  <div class="g4" id="kpis"></div><div class="quick-actions">
+<button onclick="go('new')">＋　Ajouter un article</button><button onclick="go('stock')">▦　Consulter le stock</button><button onclick="go('plan')">◷　Voir le planning</button>
+<button onclick="go('watch')">▤　Comparer les achats</button><button onclick="go('budget')">€　Ouvrir le budget</button><button onclick="openTeam(teamMember)">✓　Répartir les tâches</button></div>
   <h2 class="overview-title">Activité commerciale</h2>
   <label class="overview-period">Plage de dates
     <select id="volume-period"><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select>
@@ -83,7 +93,7 @@
     <section class="card"><h2>Volume brut</h2><strong id="volume-total"></strong><div id="volume-chart"></div></section>
     <section class="card"><h2>Statuts du stock</h2><div id="overview-stock"></div></section>
   </div>
-  <div class="g4" id="kpis"></div>
+
   <div class="card" style="margin-top:16px">
     <div class="row" style="justify-content:space-between;align-items:center">
       <h2 style="margin:0">Ventes et bénéfices</h2>
@@ -173,7 +183,7 @@
 </section>
 
 <section class="pg" id="p-team">
-  <div class="hero"><h1 id="team-heading">En commun</h1><p id="team-state" role="status"></p></div>
+  <div class="hero"><h1 id="team-heading">En commun</h1><p id="team-state" role="status"></p></div><div id="team-profiles"></div>
   <div class="team-grid">
     <section class="card"><h2>Tâches</h2>
       <form id="task-form"><label for="task-label">À faire</label><input id="task-label" required maxlength="180" placeholder="Photographier le pull Ralph Lauren">
@@ -191,6 +201,12 @@
 </section>
 </main>
 <div id="toast"></div>
+<dialog id="plan-editor" aria-labelledby="plan-form-title"><form id="plan-form"><h2 id="plan-form-title">Événement</h2>
+<label>Titre<input name="title" maxlength="120" required></label><label>Date<input name="date" type="date" required></label>
+<div class="g2"><label>Début<input type="time" name="start" required></label><label>Fin<input type="time" name="end" required></label></div>
+<label>Catégorie<select name="kind"><option>Achat</option><option>Photos</option><option>Expédition</option><option>Autre</option></select></label>
+<label>Espace<select name="member"><option value="">En commun</option><option>Gatien</option><option>Jules</option></select></label>
+<div class="row"><button class="btn">Enregistrer</button><button type="button" class="btn s" id="plan-cancel">Annuler</button><button type="button" class="btn s" id="plan-delete">Supprimer</button></div></form></dialog>
 <dialog id="global-search" aria-labelledby="search-title"><div class="search-head"><h2 id="search-title">Recherche</h2><button class="ic" aria-label="Fermer la recherche" onclick="this.closest('dialog').close()">×</button></div>
 <input id="search-input" type="search" role="combobox" aria-label="Rechercher dans Juga" aria-autocomplete="list" aria-expanded="true" aria-controls="search-results" placeholder="Article, marque, page, espace…" autocomplete="off">
 <div id="search-results" role="listbox" aria-label="Suggestions"></div></dialog>
@@ -221,11 +237,12 @@
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="analytics.js?v=corail-1"></script>
-<script src="app.js?v=corail-1"></script>
-<script src="equipe.js?v=corail-1"></script>
-<script src="studio.js?v=corail-1"></script>
-<script src="counters.js?v=corail-1"></script>
-<script src="search.js?v=corail-1"></script>
+<script src="analytics.js?v=agenda-1"></script>
+<script src="app.js?v=agenda-1"></script>
+<script src="equipe.js?v=agenda-1"></script>
+<script src="studio.js?v=agenda-1"></script>
+<script src="counters.js?v=agenda-1"></script>
+<script src="search.js?v=agenda-1"></script>
+<script src="planning.js?v=agenda-1"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-const K='fusiona-v3',CATS=['Vêtements','Chaussures','Électronique','Accessoires','Autres'],ETATS=['Neuf avec étiquette','Neuf sans étiquette','Très bon état','Bon état','Satisfaisant'],COL=['#417ed4','#10b981','#f59e0b','#bf7742','#06b6d4'];
+const K='fusiona-v3',CATS=['Vêtements','Chaussures','Électronique','Accessoires','Autres'],ETATS=['Neuf avec étiquette','Neuf sans étiquette','Très bon état','Bon état','Satisfaisant'],COL=['var(--brand)','var(--t)','#f59e0b','#bf7742','#06b6d4'];
 const $=i=>document.getElementById(i),eur=n=>(Math.round(n*100)/100).toFixed(2).replace('.',',')+' €',up=s=>s.charAt(0).toUpperCase()+s.slice(1);
 const S={cat:'Tous',st:'Tous',tri:'Plus récents',vue:'Cartes',per:'6 mois',edit:null,photos:[],fc:CATS[0],fe:ETATS[1],busy:false};
 
@@ -111,7 +111,7 @@ function go(page) {
       else button.removeAttribute('aria-current');
     }
   }
-  const renders = {dash, stock, new:previewArticle, today, verdict, budget, watch:()=>drawWatch()};
+  const renders = {dash, stock, new:previewArticle, today, verdict, budget, watch:()=>drawWatch(),plan:()=>renderPlanning()};
   renders[page]?.();
   if (typeof teamPage === 'function') teamPage(page);
   if (entering) {
@@ -229,7 +229,7 @@ function dash(){stopCounters();const d=workspaceStock(),V=d.filter(a=>a.statut==
  chips('per',['6 mois','12 mois'],()=>S.per,v=>{S.per=v;dash()});
  const n=S.per==='6 mois'?6:12,now=new Date(),M=[];for(let i=n-1;i>=0;i--){const m=new Date(now.getFullYear(),now.getMonth()-i,1);M.push({k:m.getFullYear()*12+m.getMonth(),l:m.toLocaleDateString('fr-FR',{month:'short'}),ca:0,b:0})}
  V.forEach(a=>{const dt=new Date(a.vente),k=dt.getFullYear()*12+dt.getMonth(),m=M.find(x=>x.k===k);if(m){m.ca+=a.vendu;m.b+=a.vendu-cout(a)}});
- const W=720,H=240,mx=Math.max(1,...M.map(m=>m.ca)),bw=W/M.length;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ventes et bénéfices par mois">`;M.forEach((m,i)=>{const x=i*bw+bw*.12,w=bw*.34,h1=m.ca/mx*(H-40),h2=Math.max(0,m.b)/mx*(H-40);s+=`<rect x="${x}" y="${H-24-h1}" width="${w}" height="${h1}" rx="4" fill="#417ed4"><title>${m.l} : ventes ${eur(m.ca)}</title></rect><rect x="${x+w+3}" y="${H-24-h2}" width="${w}" height="${h2}" rx="4" fill="#10b981"><title>${m.l} : bénéfice ${eur(m.b)}</title></rect><text x="${x+w}" y="${H-6}" text-anchor="middle">${m.l}</text>`});$('c-mois').innerHTML=s+'</svg><div class="pr"><span style="color:#417ed4">■</span> Ventes &nbsp; <span style="color:#10b981">■</span> Bénéfice</div>';
+ const W=720,H=240,mx=Math.max(1,...M.map(m=>m.ca)),bw=W/M.length;let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Ventes et bénéfices par mois">`;M.forEach((m,i)=>{const x=i*bw+bw*.12,w=bw*.34,h1=m.ca/mx*(H-40),h2=Math.max(0,m.b)/mx*(H-40);s+=`<rect x="${x}" y="${H-24-h1}" width="${w}" height="${h1}" rx="4" fill="var(--brand)"><title>${m.l} : ventes ${eur(m.ca)}</title></rect><rect x="${x+w+3}" y="${H-24-h2}" width="${w}" height="${h2}" rx="4" fill="var(--t)"><title>${m.l} : bénéfice ${eur(m.b)}</title></rect><text x="${x+w}" y="${H-6}" text-anchor="middle">${m.l}</text>`});$('c-mois').innerHTML=s+'</svg><div class="pr"><span style="color:var(--brand)">■</span> Ventes &nbsp; <span style="color:var(--t)">■</span> Bénéfice</div>';
  hbars('c-rep',CATS.map(c=>[c,E.filter(a=>a.cat===c).length,E.filter(a=>a.cat===c).length]).filter(r=>r[1]));
  hbars('c-ren',CATS.map(c=>{const x=V.filter(a=>a.cat===c),b=sum(x,a=>a.vendu-cout(a));return[c,b,eur(b),x.length]}).filter(r=>r[3]));
  const top=V.slice().sort((a,b)=>(b.vendu-cout(b))-(a.vendu-cout(a))).slice(0,5);$('c-top').innerHTML='';if(!top.length)$('c-top').innerHTML='<div class="vide">Aucune vente enregistrée</div>';else top.forEach((a,i)=>{const r=document.createElement('div');r.className='hb';r.style.gridTemplateColumns='24px 1fr 80px';r.innerHTML='<span>'+(i+1)+'</span><span></span><b class="ok">'+eur(a.vendu-cout(a))+'</b>';r.children[1].textContent=titre(a);$('c-top').appendChild(r)})}
@@ -266,7 +266,7 @@ const cb=document.createElement('button');cb.className='btn s';cb.textContent='E
 /* ---- Refonte : cartes, tableau, listes à mémoire, courbe ---- */
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 const nm=a=>{const n=up(a.nom||'');return a.marque&&!n.toLowerCase().includes(a.marque.toLowerCase())?n+' '+a.marque:n},sbt=a=>[a.taille&&(/^taille\b/i.test(a.taille)?a.taille:'Taille '+a.taille),a.couleur,a.etat,a.location,!teamMember&&a.member].filter(Boolean).join(' · ');
-S.mode='Courbe';COL.splice(0,5,'#adcef7','#72a7ee','#417ed4','#245db3','#1356a3');
+S.mode='Courbe';COL.splice(0,5,'var(--brand)','var(--deep)','var(--accent)','var(--reserve)','var(--stock-idle)');
 stock=function(){let d=workspaceStock();const q=$('q').value.toLowerCase();d=d.filter(a=>(!q||(titre(a)+' '+a.cat+' '+(a.source||'')+' '+(a.location||'')).toLowerCase().includes(q))&&(S.st==='Tous'||a.statut===S.st)&&(S.cat==='Tous'||a.cat===S.cat));
  const P=a=>a.statut==='Vendu'?a.vendu:a.prix,B=a=>P(a)-cout(a),T={'Plus récents':(a,b)=>b.ajout-a.ajout,'Prix croissant':(a,b)=>P(a)-P(b),'Prix décroissant':(a,b)=>P(b)-P(a),'Rentabilité':(a,b)=>B(b)-B(a),'Nom':(a,b)=>nm(a).localeCompare(nm(b))};d.sort(T[S.tri]);
  $('cnt').textContent='· '+d.length+(d.length>1?' articles':' article');const z=$('liste');z.innerHTML='';if(!d.length){z.innerHTML="<div class='vide card'>Aucun article ne correspond.</div>";return}
@@ -291,7 +291,7 @@ const _sv=save;save=function(){if($('nom').value.trim()&&$('marque').value.trim(
 function courbe(){const V=workspaceStock().filter(a=>a.statut==='Vendu'),n=S.per==='6 mois'?6:12,now=new Date(),M=[];for(let i=n-1;i>=0;i--){const m=new Date(now.getFullYear(),now.getMonth()-i,1);M.push({k:m.getFullYear()*12+m.getMonth(),l:m.toLocaleDateString('fr-FR',{month:'short'}),ca:0,b:0})}V.forEach(a=>{const d=new Date(a.vente),m=M.find(x=>x.k===d.getFullYear()*12+d.getMonth());if(m){m.ca+=a.vendu;m.b+=a.vendu-cout(a)}});
  const W=720,H=240,Pd=30,mx=Math.max(1,...M.map(m=>Math.max(m.ca,m.b))),lo=Math.min(0,...M.map(m=>m.b)),X=i=>Pd+i*(W-2*Pd)/Math.max(1,M.length-1),Y=v=>H-26-(v-lo)/(mx-lo)*(H-50),
   ln=(k,c)=>`<polyline points='${M.map((m,i)=>X(i)+','+Y(m[k])).join(' ')}' fill='none' stroke='${c}' stroke-width='2.5' stroke-linejoin='round'/>`+M.map((m,i)=>`<circle cx='${X(i)}' cy='${Y(m[k])}' r='4.5' fill='${c}'><title>${m.l} : ${eur(m[k])}</title></circle>`).join('');
- $('c-mois').innerHTML=`<svg viewBox='0 0 ${W} ${H}' width='100%' role='img' aria-label='Ventes et bénéfices par mois'>`+`<path d='M${Pd} ${Y(0)}H${W-Pd}' class='chart-grid'/>`+ln('ca','#417ed4')+ln('b','#10b981')+M.map((m,i)=>`<text x='${X(i)}' y='${H-6}' text-anchor='middle'>${m.l}</text>`).join('')+`</svg><div class='pr'><span style='color:#417ed4'>■</span> Ventes &nbsp; <span style='color:#10b981'>■</span> Bénéfice</div>`;
+ $('c-mois').innerHTML=`<svg viewBox='0 0 ${W} ${H}' width='100%' role='img' aria-label='Ventes et bénéfices par mois'>`+`<path d='M${Pd} ${Y(0)}H${W-Pd}' class='chart-grid'/>`+ln('ca','var(--brand)')+ln('b','var(--t)')+M.map((m,i)=>`<text x='${X(i)}' y='${H-6}' text-anchor='middle'>${m.l}</text>`).join('')+`</svg><div class='pr'><span style='color:var(--brand)'>■</span> Ventes &nbsp; <span style='color:var(--t)'>■</span> Bénéfice</div>`;
  const box=$('c-mois');chartProbe(box,box.querySelector('polyline'),M.map(m=>m.l),i=>'Ventes '+eur(M[i].ca)+' · Bénéfice '+eur(M[i].b),20,H-26);}
 const _d3=dash;dash=function(){const previous=chartSnapshot($('c-mois'));_d3();const V=workspaceStock().filter(a=>a.statut==='Vendu'),k=document.querySelectorAll('.kpi b'),c0=V.reduce((s,a)=>s+cout(a),0),pos=V.filter(a=>cout(a)>0);if(k[5])k[5].textContent=pos.length?Math.round(pos.reduce((s,a)=>s+a.vendu/cout(a)-1,0)/pos.length*100)+' %':'—';if(k[6]&&c0===0)k[6].textContent=V.length?'Pur bénéfice':'0 %';if(S.mode==='Courbe')courbe();morphChart($('c-mois'),previous);const mz=document.createElement('div');mz.id='mode';mz.className='row';mz.style.marginLeft='8px';$('per').appendChild(mz);chips('mode',['Barres','Courbe'],()=>S.mode,v=>{S.mode=v;dash()})};
 
@@ -391,10 +391,10 @@ ab.onclick=()=>usr?authView('account'):authView('login');
 addEventListener('beforeunload',e=>{if(GUEST&&MEM.length){e.preventDefault();e.returnValue=''}});
 
 /* ---- Budget / porte-monnaie, et une mise en page par onglet ---- */
-const newBud=()=>({viseur:[],apports:[],depenses:[],plafond:0,ventes:true});let BUD=newBud(),bq=null,BLOADED=false,bTry=false;S.bs='Envie';
+const newBud=()=>({events:[],viseur:[],apports:[],depenses:[],plafond:0,ventes:true});let BUD=newBud(),bq=null,BLOADED=false,bTry=false;S.bs='Envie';
 mk('budget',`<div id='b-out'></div>`);
 const nbb=document.createElement('button');nbb.id='n-budget';nbb.textContent='Budget';nbb.onclick=()=>go('budget');navEl.appendChild(nbb);
-const HERO={watch:['Tableau','Compare tes prochains achats avant de les ajouter au stock.'],dash:['Tableau de bord','Ta performance en un coup d’œil'],today:['Aujourd’hui','Ce qui demande ton attention'],verdict:['Verdict d’achat','Faut-il acheter à ce prix ?'],new:['Nouvel article','Ajoute ton article et prépare l’annonce'],stock:['Mon stock','Tout ce que tu as en vente'],budget:['Budget','Ton porte-monnaie et tes dépenses']};
+const HERO={plan:['Planning','Organisez vos achats, vos photos et vos expéditions.'],watch:['Tableau','Compare tes prochains achats avant de les ajouter au stock.'],dash:['Tableau de bord','Ta performance en un coup d’œil'],today:['Aujourd’hui','Ce qui demande ton attention'],verdict:['Verdict d’achat','Faut-il acheter à ce prix ?'],new:['Nouvel article','Ajoute ton article et prépare l’annonce'],stock:['Mon stock','Tout ce que tu as en vente'],budget:['Budget','Ton porte-monnaie et tes dépenses']};
 document.querySelectorAll('.pg').forEach(s=>{const h=HERO[s.id.slice(2)];if(h){const d=document.createElement('div');d.className='hero';d.innerHTML=`<h1>${h[0]}</h1><p>${h[1]}</p>`;s.prepend(d)}});
 document.body.dataset.pg='dash';
 async function loadBud(){
@@ -413,14 +413,14 @@ async function loadBud(){
     if(uid===owner && cached && !budgetPending){ BUD=Object.assign(newBud(),cached);budgetBaseline=structuredClone(BUD);BLOADED=true; }
   }
 }
-const _p2=pull;pull=async function(){const ok=await _p2();if(ok&&sb&&uid)await loadBud();if(document.body.dataset.pg==='watch')drawWatch();return ok};
+const _p2=pull;pull=async function(){const ok=await _p2();if(ok&&sb&&uid)await loadBud();if(typeof renderPlanning==='function')renderPlanning();if(document.body.dataset.pg==='watch')drawWatch();return ok};
 const _lv=leave;leave=function(){clearTimeout(bq);budgetPending=0;BUD=newBud();BLOADED=false;_lv()};
 const _g=guest;guest=function(){BUD=newBud();_g()};
 let budgetPending=0, budgetVersion=0, budgetBaseline=newBud(), budgetQueue=Promise.resolve();
 function mergeBudget(base,local,remote){
   const merged=Object.assign(newBud(),remote);
   for(const key of ['plafond','ventes','plafond_Gatien','plafond_Jules','ventes_Gatien','ventes_Jules']) if(local[key]!==base[key]) merged[key]=local[key];
-  for(const key of ['apports','depenses','viseur']){
+  for(const key of ['apports','depenses','viseur','events']){
     const before=new Map(base[key].map(x=>[x.id,x]));
     const after=new Map(local[key].map(x=>[x.id,x]));
     const items=new Map(merged[key].map(x=>[x.id,x]));
@@ -465,7 +465,7 @@ function bsave(){
         if(uid!==owner)return;
         BUD=mergeBudget(local,BUD,merged);budgetBaseline=structuredClone(merged);
         idb('put','budget:'+owner,BUD).catch(()=>{});
-        if(budgetPending===version){budgetPending=0;setSync('Enregistré ✓');if(document.body.dataset.pg==='watch')drawWatch();}
+        if(budgetPending===version){budgetPending=0;setSync('Enregistré ✓');if(typeof renderPlanning==='function')renderPlanning();if(document.body.dataset.pg==='watch')drawWatch();}
         return;
       }
       throw Error('Conflit de sauvegarde');

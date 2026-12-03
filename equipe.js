@@ -19,6 +19,7 @@ function teamAction(parent, text, action) {
   parent.append(button);
 }
 function teamRender() {
+  if(typeof renderPlanning==='function')renderPlanning();
   if(document.body.dataset.pg==='watch') drawWatch();
   $('team-state').textContent = teamStatus;
   $('team-heading').textContent = teamMember || 'En commun';
@@ -29,6 +30,17 @@ function teamRender() {
   const openTasks=rows.filter(row=>row.kind==='task' && !row.done);
   $('day-tasks').replaceChildren(...(openTasks.length?openTasks.slice(0,3).map(row=>teamNode('li',row.label)):
     [teamNode('li',teamReady?'Aucune tâche en attente.':teamStatus || 'Chargement des tâches…')]));
+  const profiles=$('team-profiles');profiles.replaceChildren();
+  for(const name of teamMember?[teamMember]:teamMembers){
+    const card=teamNode('section','');card.className='card member-card';
+    const avatar=teamNode('span',name[0]);avatar.className='member-avatar';
+    card.append(avatar,teamNode('h2',name));
+    const owned=rows.filter(row=>row.kind==='task'&&row.member===name);
+    card.append(teamNode('p',owned.filter(row=>row.done).length+' / '+owned.length+' tâches terminées'));
+    const progress=document.createElement('progress');progress.max=owned.length||1;progress.value=owned.filter(row=>row.done).length;
+    progress.setAttribute('aria-label','Tâches terminées de '+name);card.append(progress);
+    teamAction(card,'Voir le planning',()=>{selectWorkspace(name);go('plan');});profiles.append(card);
+  }
   const tasks = $('team-tasks'), ledger = $('team-ledger');
   tasks.replaceChildren(); ledger.replaceChildren();
   const finished=teamNode('details','');
@@ -248,7 +260,7 @@ bApp=async function(){
 const enterTeamAccount=enter;
 enter=async function(user){await enterTeamAccount(user);teamConnect();};
 const leaveTeamAccount=leave;
-leave=function(){leaveTeamAccount();teamConnect();};
+leave=function(){if($('plan-editor').open)$('plan-editor').close();leaveTeamAccount();teamConnect();};
 const enterGuestTeam=guest;
 guest=function(){enterGuestTeam();teamConnect();};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){teamConnect();teamRefresh();}});

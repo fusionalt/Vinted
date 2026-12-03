@@ -45,6 +45,8 @@ function overview(articles) {
   $('volume-period').onchange=()=>{stopCounters();overview(workspaceStock());animateData('dash');};
   const colors=['var(--stock-idle)','var(--accent)','var(--reserve)','var(--ok)'];
   const total = counts.reduce((sum,n)=>sum+n,0);
+  const share=total?Math.round(counts[3]/total*100):0;
+  $('sold-share').textContent=share+' %';$('sales-ring').style.setProperty('--share',share+'%');
   let start = 0;
   const slices = counts.map((count,i) => {
     const from = start;
@@ -117,6 +119,35 @@ function morphChart(box,previous) {
 /* Follow the visible segment. Report the nearest measured sample in the tip. */
 function chartProbe(box,line,labels,describe,top,bottom) {
   const svg=box.querySelector('svg'),ns='http://www.w3.org/2000/svg';
+  // Keep the measured vertices for navigation. Draw monotone cubic segments
+  // with horizontal tangents at each sample so extrema never overshoot.
+  const sources=box.id==='hour-chart'?[]:[...svg.querySelectorAll('polyline')];
+  const curves=sources.map(series=>{
+    const path=document.createElementNS(ns,'path');path.setAttribute('fill','none');
+    path.setAttribute('stroke',series.getAttribute('stroke')||'var(--brand)');
+    path.setAttribute('stroke-width','2.3');path.setAttribute('vector-effect','non-scaling-stroke');
+    series.before(path);series.style.opacity='0';return path;
+  });
+  function updateCurves(){
+    sources.forEach((series,j)=>{
+      const points=Array.from(series.points);
+      const path=points.map((p,i)=>{
+        if(!i)return 'M'+p.x+' '+p.y;
+        const prev=points[i-1],dx=(p.x-prev.x)/3;
+        return 'C'+(prev.x+dx)+' '+prev.y+' '+(p.x-dx)+' '+p.y+' '+p.x+' '+p.y;
+      }).join(' ');
+      curves[j].setAttribute('d',path);
+      if(box.id==='volume-chart'){
+        const polygon=svg.querySelector('polygon');
+        if(polygon){
+          let wash=svg.querySelector('.curve-wash');
+          if(!wash){wash=document.createElementNS(ns,'path');wash.setAttribute('class','curve-wash');wash.setAttribute('fill','url(#sales-wash)');polygon.before(wash);polygon.style.opacity='0';}
+          wash.setAttribute('d',path+'L'+points.at(-1).x+' 177H'+points[0].x+'Z');
+        }
+      }
+    });
+  }
+  updateCurves();svg.addEventListener('chartframe',updateCurves);
   const marker=document.createElementNS(ns,'g'),guide=document.createElementNS(ns,'line'),dot=document.createElementNS(ns,'circle');
   marker.setAttribute('visibility','hidden');marker.style.pointerEvents='none';
   guide.setAttribute('class','probe-line');guide.setAttribute('y1',top);guide.setAttribute('y2',bottom);
@@ -130,7 +161,8 @@ function chartProbe(box,line,labels,describe,top,bottom) {
     const points=line.points;
     const n=position*(points.length-1),a=points[Math.floor(n)],b=points[Math.ceil(n)];
     const x=a.x+(b.x-a.x)*(n%1);
-    let y=a.y+(b.y-a.y)*(n%1);
+    const u=n%1;
+    let y=a.y+(b.y-a.y)*(sources.length?u*u*(3-2*u):u);
     if(box.id==='hour-chart'){
       const current=svg.querySelector('.chart-line').points;
       if(n<=current.length-1){
