@@ -5,8 +5,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f4f4ed",
-  "theme_color": "#133b40",
+  "background_color": "#edf5ee",
+  "theme_color": "#183e30",
   "icons": [
     {
       "src": "juga-icon.png",

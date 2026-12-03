@@ -44,3 +44,37 @@ nav button.on{background:var(--active);box-shadow:inset 3px 0 var(--accent)}
 .studio-swatches input:checked+span,.studio-swatches input:focus-visible+span{outline:2px solid var(--accent);outline-offset:1px}
 #studio-status,#studio-empty{font-size:.9rem}.th .prepare-thumb{position:absolute;inset:auto 2px 2px;width:auto;height:auto;padding:2px 4px;border-radius:4px;font-size:10px}
 @media(max-width:680px){.studio-layout{grid-template-columns:minmax(0,1fr);gap:12px}.studio-stage canvas,.studio-stage video{max-height:35dvh}.studio-panel .btn{min-height:40px}}
+/* Translucent surfaces keep an opaque fallback on devices without backdrop blur. */
+:root {
+  --bg:#0e1e17;--s:#192e23;--s2:#223c2e;--rail:#14291f;--l:#365442;
+  --t:#edf8ef;--m:#acc8b5;--accent:#92dfad;--active:#284f38;--b:#a1e2b9;--bt:#102819;
+  --light-pool:#254d35;--glass-edge:#accfb52b;--sh:0 6px 25px #03140926;
+}
+[data-theme=clair] {
+  --bg:#edf5ee;--s:#fbfef9;--s2:#e8f2e9;--rail:#e0ede2;--l:#c4d6c7;
+  --t:#152f20;--m:#496450;--accent:#256648;--active:#cce8d4;--b:#205e43;--bt:#fff;
+  --light-pool:#c7e6cc;--glass-edge:#ffffffdb;--sh:0 6px 24px #1a402910;
+}
+body {background:radial-gradient(ellipse at 82% 0%,var(--light-pool),transparent 65%) top/100% 70vh no-repeat,var(--bg)}
+header,.card,.it,.kpi {border-color:var(--l);box-shadow:inset 0 1px var(--glass-edge),var(--sh)}
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))) {
+  header,.card {background:color-mix(in srgb,var(--s) 78%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+  header {background:color-mix(in srgb,var(--rail) 87%,transparent)}
+}
+#p-dash .activity-chart {background:linear-gradient(115deg,#113b2a,#205c40 65%,#36734e)}
+#juga-intro {
+  position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;
+  padding:0;border:0;border-radius:0;color:#e4faeb;
+  background:radial-gradient(ellipse at 53% 46%,#28583e,#153b29 58%,#102b21);
+}
+#juga-intro[open]{display:grid;place-items:center;animation:intro-exit .35s ease 2s both!important}
+#juga-intro::backdrop{background:transparent}
+#juga-intro .btn{position:absolute;bottom:max(28px,env(safe-area-inset-bottom));right:max(28px,env(safe-area-inset-right));color:#eff9f2;border:1px solid #9db8a8;background:#1f4634}
+.intro-sign{position:relative;width:min(64vw,300px);aspect-ratio:4;isolation:auto}
+.intro-sign img{height:100%;width:100%;object-fit:cover;mix-blend-mode:screen;filter:grayscale(1) invert(1) contrast(1.6);animation:intro-ink 1.65s ease both!important}
+.intro-glass{position:absolute;top:50%;left:0;width:25%;aspect-ratio:1;border:2px solid #d5f8ddc4;border-radius:50%;box-shadow:inset 4px 4px 12px #fff3,0 4px 18px #001c1077;background:linear-gradient(135deg,#d9ffe52b,transparent 58%);animation:intro-lens 1.65s ease-in-out both!important}
+.intro-glass::after{content:'';position:absolute;top:88%;left:86%;width:30%;height:4px;background:#a9d8b7;border-radius:5px;transform:rotate(46deg);transform-origin:left center}
+@keyframes intro-lens{0%{opacity:0;transform:translate(-50%,-50%)}12%{opacity:1}90%{opacity:1}100%{opacity:0;transform:translate(350%,-50%)}}
+@keyframes intro-ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
+@keyframes intro-exit{from{opacity:1}to{opacity:0}}
+@media(prefers-reduced-motion:reduce){#juga-intro[open],#juga-intro .intro-sign *{animation:none!important}}

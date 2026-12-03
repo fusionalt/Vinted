@@ -8,13 +8,39 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
-<meta name="theme-color" content="#133b40">
-<link rel="stylesheet" href="style.css?v=atelier-1">
-<link rel="stylesheet" href="dashboard.css?v=atelier-1">
-<link rel="stylesheet" href="design.css?v=atelier-1">
+<meta name="theme-color" content="#183e30">
+<link rel="stylesheet" href="style.css?v=verre-1">
+<link rel="stylesheet" href="dashboard.css?v=verre-1">
+<link rel="stylesheet" href="design.css?v=verre-1">
 <script>if (localStorage.getItem('fusiona-theme') !== 'sombre') document.documentElement.dataset.theme = 'clair';</script>
 </head>
 <body>
+<dialog id="juga-intro" aria-label="Bienvenue sur Juga">
+  <div class="intro-sign"><img src="juga-logo.png" alt="Juga"><span class="intro-glass" aria-hidden="true"></span></div>
+  <button type="button" class="btn s" autofocus>Passer</button>
+</dialog>
+<script>
+(() => {
+  const intro = document.getElementById('juga-intro');
+  const key = 'juga-intro-session';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key,'1');
+  } catch { /* The intro still works when storage is unavailable. */ }
+  if (reduce.matches || !intro.showModal) return;
+  intro.showModal();
+  const finish = () => { if (intro.open) intro.close(); };
+  const timer = setTimeout(finish,2350);
+  const preferenceChanged = () => { if (reduce.matches) finish(); };
+  intro.querySelector('button').onclick = finish;
+  reduce.addEventListener('change',preferenceChanged);
+  intro.addEventListener('close',() => {
+    clearTimeout(timer);
+    reduce.removeEventListener('change',preferenceChanged);
+  },{once:true});
+})();
+</script>
 <header>
   <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="main-nav nav-tools">☰ Menu</button>
   <div class="logo"><img class="juga-logo" src="juga-logo.png" alt="Juga"></div>
@@ -190,9 +216,9 @@
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="analytics.js?v=atelier-1"></script>
-<script src="app.js?v=atelier-1"></script>
-<script src="equipe.js?v=atelier-1"></script>
-<script src="studio.js?v=atelier-1"></script>
+<script src="analytics.js?v=verre-1"></script>
+<script src="app.js?v=verre-1"></script>
+<script src="equipe.js?v=verre-1"></script>
+<script src="studio.js?v=verre-1"></script>
 </body>
 </html>
