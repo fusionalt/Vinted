@@ -1,7 +1,7 @@
 /* Only visible readouts are animated. Application writes replace the text
    node; animation frames update its data without touching the model. */
 (()=>{
-  const metrics='#volume-total,#hour-total,#watch-balance,#kpis b,.stock-wheel strong,#overview-stock b,.hb>b,.big,#team-total,.preview-metric b,#preview-price,.sum b,.pc>b,.t2 td.r,#b-out .pr>b,#watch-list td:nth-child(n+2):nth-child(-n+5)>span';
+  const metrics='#period-metrics .metric-value,#revenue-value,#goal-percent,#volume-total,#hour-total,#watch-balance,#kpis b,.stock-wheel strong,#overview-stock b,.hb>b,.big,#team-total,.preview-metric b,#preview-price,.sum b,.pc>b,.t2 td.r,#b-out .pr>b,#watch-list td:nth-child(n+2):nth-child(-n+5)>span';
   const main=document.querySelector('main');
   const pending=new Map(),running=new Map(),known=new WeakMap();
   let tick=0,scanQueued=false;

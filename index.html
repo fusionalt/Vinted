@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
 <meta name="theme-color" content="#60362e">
-<link rel="stylesheet" href="style.css?v=chat-2">
-<link rel="stylesheet" href="dashboard.css?v=chat-2">
-<link rel="stylesheet" href="design.css?v=chat-2">
-<link rel="stylesheet" href="workspace.css?v=chat-2">
+<link rel="stylesheet" href="style.css?v=atelier-3">
+<link rel="stylesheet" href="dashboard.css?v=atelier-3">
+<link rel="stylesheet" href="design.css?v=atelier-3">
+<link rel="stylesheet" href="workspace.css?v=atelier-3">
 <script>if (localStorage.getItem('fusiona-theme') !== 'sombre') document.documentElement.dataset.theme = 'clair';</script>
 </head>
 <body>
@@ -82,16 +82,25 @@
   <div id="watch-list" tabindex="0" role="region" aria-label="Tableau des achats à comparer"></div></div>
 </section>
 <section class="pg on" id="p-dash">
-  <div class="dash-lead">
-  <section class="activity-chart" aria-label="Ventes cumulées par heure">
-    <div class="sales-ring" id="sales-ring"><span><b id="sold-share">0 %</b>du stock vendu</span></div><h2>Ventes du jour</h2><strong id="hour-total"></strong>
-    <div class="chart-key"><span>Aujourd’hui</span><span>Hier</span></div>
-    <div id="hour-chart"></div>
-  </section>
-  <aside class="card day-card"><div class="day-heading"><time id="day-date"></time><button class="btn s p" onclick="go('today')">Aujourd’hui ↗</button></div><div id="agenda-week" aria-label="Cette semaine"></div><div id="agenda-mini"></div><button class="day-link" onclick="go('plan')">Ouvrir le planning →</button><h2>À faire</h2><ul id="day-tasks"></ul><button class="day-link" onclick="openTeam(teamMember)">Tâches et apports →</button></aside></div>
-  <div class="g4" id="kpis"></div><div class="quick-actions">
+  <div class="dash-lead atelier-lead">
+    <section class="revenue-panel" aria-labelledby="revenue-name">
+      <div class="revenue-head"><h2 id="revenue-name">Chiffre d’affaires</h2><div class="period-tabs" id="sales-period" role="group" aria-label="Période des ventes"><button data-window="day">Jour</button><button data-window="week" aria-pressed="true">Semaine</button><button data-window="month">Mois</button><button data-window="year">Année</button></div></div>
+      <div class="revenue-summary"><div><strong id="revenue-value"></strong><small id="revenue-range"></small></div>
+      <button id="goal-link" class="goal-ring" aria-label="Régler l’objectif de bénéfice du mois" onclick="document.getElementById('obj').focus()"><span><b id="goal-percent">—</b><small>Objectif du mois</small></span></button></div>
+      <div id="revenue-chart"></div><label class="compare-control"><input type="checkbox" id="sales-compare" checked> Comparer à la période précédente</label>
+    </section>
+    <aside class="card day-card"><div class="calendar-date"><b id="mini-number"></b><div><strong id="mini-weekday"></strong><small id="mini-month"></small></div><button id="mini-today" class="btn s p">Aujourd’hui</button></div>
+      <div class="week-nav"><button id="mini-prev" aria-label="Semaine précédente">‹</button><div id="agenda-week" aria-label="Jours de la semaine"></div><button id="mini-next" aria-label="Semaine suivante">›</button></div>
+      <div id="agenda-mini"></div><div class="calendar-foot"><button id="mini-add" class="btn p">+ Événement</button><button id="mini-full" class="day-link">Planning complet ↗</button></div>
+    </aside>
+  </div>
+  <div id="period-metrics" class="period-metrics"></div>
+  <div class="quick-actions">
 <button onclick="go('new')">＋　Ajouter un article</button><button onclick="go('stock')">▦　Consulter le stock</button><button onclick="go('plan')">◷　Voir le planning</button>
 <button onclick="go('watch')">▤　Comparer les achats</button><button onclick="go('budget')">€　Ouvrir le budget</button><button onclick="openTeam(teamMember)">✓　Répartir les tâches</button></div>
+  <details class="activity-details"><summary>Indicateurs du stock et activité horaire</summary>
+  <div class="g4" id="kpis"></div><section class="activity-chart"><div class="sales-ring" id="sales-ring"><span><b id="sold-share">0 %</b>du stock vendu</span></div><h2>Ventes du jour</h2><strong id="hour-total"></strong><div class="chart-key"><span>Aujourd’hui</span><span>Hier</span></div><div id="hour-chart"></div></section>
+  <h2>À faire</h2><time id="day-date"></time><ul id="day-tasks"></ul><button class="day-link" onclick="openTeam(teamMember)">Tâches et apports →</button></details>
   <h2 class="overview-title">Activité commerciale</h2>
   <label class="overview-period">Plage de dates
     <select id="volume-period"><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option></select>
@@ -246,14 +255,15 @@
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="analytics.js?v=chat-2"></script>
-<script src="app.js?v=chat-2"></script>
-<script src="equipe.js?v=chat-2"></script>
-<script src="studio.js?v=chat-2"></script>
-<script src="counters.js?v=chat-2"></script>
-<script src="search.js?v=chat-2"></script>
-<script src="planning.js?v=chat-2"></script>
-<script src="menus.js?v=chat-2"></script>
-<script src="chat.js?v=chat-2"></script>
+<script src="revenue.js?v=atelier-3"></script>
+<script src="analytics.js?v=atelier-3"></script>
+<script src="app.js?v=atelier-3"></script>
+<script src="equipe.js?v=atelier-3"></script>
+<script src="studio.js?v=atelier-3"></script>
+<script src="counters.js?v=atelier-3"></script>
+<script src="search.js?v=atelier-3"></script>
+<script src="planning.js?v=atelier-3"></script>
+<script src="menus.js?v=atelier-3"></script>
+<script src="chat.js?v=atelier-3"></script>
 </body>
 </html>

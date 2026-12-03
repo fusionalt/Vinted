@@ -59,22 +59,45 @@ function openEvent(date,start='09:00',item=null){
   $('plan-delete').hidden=!item;$('plan-form-title').textContent=item?'Modifier l’événement':'Nouvel événement';
   $('plan-editor').showModal();f.title.focus();
 }
+let miniDate=new Date(),miniSignature='';
+function selectMini(d,direction=0){
+  miniDate=d;renderPlanning();animatePlan($('agenda-mini'),direction);
+}
+$('mini-prev').onclick=()=>selectMini(shiftDay(miniDate,-7),-1);
+$('mini-next').onclick=()=>selectMini(shiftDay(miniDate,7),1);
+$('mini-today').onclick=()=>selectMini(new Date());
+$('mini-add').onclick=()=>openEvent(dayKey(miniDate));
+$('mini-full').onclick=()=>{planState.date=miniDate;planState.mode='jour';go('plan');};
+function renderMini(items,now){
+  const key=dayKey(miniDate),today=dayKey(now),week=monday(miniDate);
+  const days=Array.from({length:7},(_,i)=>shiftDay(week,i));
+  const weekItems=items.filter(i=>i.date>=dayKey(days[0])&&i.date<=dayKey(days[6]));
+  const onDay=weekItems.filter(i=>i.date===key);
+  const future=items.find(i=>i.date>key && i.date>=today);
+  const signature=JSON.stringify([key,today,weekItems,future,teamMember,BLOADED]);
+  if(signature===miniSignature)return;miniSignature=signature;
+  $('mini-number').textContent=miniDate.getDate();$('mini-weekday').textContent=miniDate.toLocaleDateString('fr-FR',{weekday:'long'});
+  $('mini-month').textContent=miniDate.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const strip=$('agenda-week');strip.replaceChildren();
+  for(const d of days){
+    const k=dayKey(d),b=planButton('',()=>selectMini(d),'day-number');
+    b.append(teamNode('small',d.toLocaleDateString('fr-FR',{weekday:'short'}).replace('.','')),teamNode('strong',d.getDate()));
+    b.dataset.events=String(weekItems.some(i=>i.date===k));b.setAttribute('aria-label',d.toLocaleDateString('fr-FR',{dateStyle:'full'}));b.setAttribute('aria-pressed',String(k===key));
+    if(k===today)b.setAttribute('aria-current','date');strip.append(b);
+  }
+  const list=$('agenda-mini');list.replaceChildren();
+  if(!onDay.length)list.append(teamNode('p',uid&&!BLOADED?'Chargement du planning…':'Aucun rendez-vous ce jour.'));
+  for(const item of onDay.length?onDay:future?[future]:[]){
+    const b=planButton('',()=>openEvent(item.date,item.start,item),'agenda-entry');
+    b.dataset.kind=String(planColors.indexOf(item.kind));colorEvent(b,item);
+    const detail=teamNode('span','');detail.append(teamNode('strong',item.title),teamNode('small',(item.date===key?'':new Date(item.date+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' · ')+item.kind+' · '+(item.member||'En commun')));
+    b.append(teamNode('time',item.start),detail);list.append(b);
+  }
+}
 function renderPlanning(){
   const {date,mode}=planState,now=new Date(),today=dayKey(now);
   const items=BUD.events.filter(inWorkspace).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
-  const strip=$('agenda-week');
-  if(strip.dataset.week!==today){
-    strip.dataset.week=today;strip.replaceChildren();
-    for(let i=0;i<7;i++){
-      const d=shiftDay(monday(now),i);
-      const b=planButton(String(d.getDate()),()=>{planState.date=d;planState.mode='jour';go('plan');},'day-number');
-      b.setAttribute('aria-label',d.toLocaleDateString('fr-FR',{dateStyle:'full'}));if(dayKey(d)===today)b.classList.add('current');strip.append(b);
-    }
-  }
-  const mini=$('agenda-mini');mini.replaceChildren();
-  const next=items.filter(i=>i.date>today || i.date===today && i.end>=timeAt(now.getHours()*60+now.getMinutes())).slice(0,2);
-  if(!next.length)mini.textContent='Aucun événement à venir';
-  for(const item of next){const button=planButton(item.date.slice(8)+'/'+item.date.slice(5,7)+' · '+item.start+'　'+item.title,()=>{go('plan');openEvent(item.date,item.start,item);},'mini-event');colorEvent(button,item);mini.append(button);}
+  renderMini(items,now);
   if(document.body.dataset.pg!=='plan')return;
   $('plan-status').textContent=GUEST?'Mode invité · événements temporaires.':!BLOADED?'Chargement du planning…':'';
   $('plan-add').disabled=!!uid&&!BLOADED;
@@ -148,7 +171,7 @@ $('plan-form').onsubmit=e=>{
   const savedId=current?.id||crypto.randomUUID();
   if(current){for(const k of Object.keys(item))if(item[k]!== (k==='color'?(prior.color||''):prior[k]))current[k]=item[k];}
   else BUD.events.push({id:savedId,...item});
-  planState.date=new Date(item.date+'T12:00');bsave();$('plan-editor').close();renderPlanning();
+  planState.date=new Date(item.date+'T12:00');if(document.body.dataset.pg==='dash')miniDate=planState.date;bsave();$('plan-editor').close();renderPlanning();
   animatePlan([...$('plan-grid').querySelectorAll('[data-event]')].find(el=>el.dataset.event===savedId));
 };
 $('plan-delete').onclick=()=>{

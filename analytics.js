@@ -1,4 +1,5 @@
 function overview(articles) {
+  renderRevenue(articles);
   const oldHour=chartSnapshot($('hour-chart')),oldVolume=chartSnapshot($('volume-chart'));
   const now = new Date();
   const days = Number($('volume-period').value);

@@ -69,3 +69,44 @@ select:not([multiple]){appearance:none;padding-right:2rem!important;background-i
 #chat-log{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:48dvh;overflow:auto;padding:12px 0;margin-top:12px;border-block:1px solid var(--l)}
 .chat-bubble{align-self:start;max-width:85%;padding:8px 12px;border-radius:12px;background:var(--s2);color:var(--t)}
 .chat-bubble.mine{align-self:end;background:var(--active)}.chat-bubble p{margin:3px 0;white-space:pre-wrap;overflow-wrap:anywhere}.chat-bubble small,#chat-typing{color:var(--m)}#chat-typing{display:block;min-height:1.6em}
+/* Dashboard: the trading desk and its datebook share one responsive row. */
+.atelier-lead{grid-template-columns:minmax(0,1.72fr) minmax(286px,1fr);align-items:stretch;gap:14px}
+.revenue-panel{position:relative;isolation:isolate;overflow:hidden;padding:clamp(18px,2.4vw,36px);border:1px solid #fff6;border-radius:20px;color:#fff9ed;background:radial-gradient(ellipse at 12% 0%,#fff3,transparent 65%),linear-gradient(124deg,color-mix(in srgb,var(--brand) 88%,#fbbc91),var(--deep));box-shadow:inset 0 1px #fff5,0 12px 30px #54302021}
+.revenue-panel::before{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(111deg,transparent 32%,#fff1 43%,transparent 56%)}
+.revenue-head,.revenue-summary,.calendar-date,.calendar-foot,.tile-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.revenue-head{flex-wrap:wrap}.revenue-head h2{color:inherit;margin:0;font:500 clamp(20px,2.3vw,34px)/1.1 Georgia,serif;letter-spacing:-.04em}
+.period-tabs{display:flex;border-radius:20px;padding:3px;background:#30140c33}.period-tabs button{font:600 .75rem system-ui;color:#fff;border:0;background:transparent;border-radius:16px;padding:6px 9px;cursor:pointer}.period-tabs button[aria-pressed=true]{background:#fff5e9;color:#43251d}
+.revenue-summary{margin:16px 0 12px}.revenue-summary>div>strong{display:block;font-size:clamp(32px,4.7vw,72px);line-height:1;font-weight:650;letter-spacing:-.065em;font-variant-numeric:tabular-nums}.revenue-summary>div>small{display:block;margin-top:8px;color:#fff5eb}
+@property --attainment{syntax:'<percentage>';inherits:false;initial-value:0%}
+.goal-ring{flex:none;width:clamp(82px,8.5vw,120px);aspect-ratio:1;border:0;border-radius:50%;padding:4px;background:conic-gradient(#fff5dc var(--attainment),#ffffff48 0);color:white;cursor:pointer}
+.goal-ring span{display:flex;align-items:center;justify-content:center;flex-direction:column;border-radius:50%;height:100%;background:var(--deep)}.goal-ring b{font-size:clamp(18px,2vw,29px);letter-spacing:-.04em}.goal-ring small{font-size:.64rem}
+#revenue-chart{position:relative;--accent:#fff;--s:var(--deep);--m:#ffe7d7}#revenue-chart svg{width:100%;display:block;overflow:visible}#revenue-chart svg text{fill:#fff6e8;font:11px system-ui}.rev-grid{fill:none;stroke:#ffffff42;stroke-dasharray:2 5}
+#revenue-chart .probe-tip{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);background:#34221f;color:white;border:1px solid #fff4;box-shadow:0 6px 16px #2113;border-radius:8px;padding:5px 8px;max-width:95%;width:max-content;font:500 .76rem system-ui}
+.compare-control{display:flex;align-items:center;gap:8px;margin:6px 0 0;color:inherit;text-transform:none;font:500 .78rem system-ui;letter-spacing:0}.compare-control input{width:16px;height:16px;margin:0;accent-color:var(--deep)}
+.day-card{padding:clamp(16px,2vw,26px);gap:12px}.calendar-date{justify-content:flex-start}.calendar-date>b{font-size:clamp(34px,4vw,58px);line-height:1;color:var(--accent);letter-spacing:-.07em}.calendar-date>div{flex:1}.calendar-date strong,.calendar-date small{display:block;text-transform:capitalize}.calendar-date small{color:var(--m)}
+.week-nav{display:grid;grid-template-columns:22px minmax(0,1fr) 22px;gap:2px;align-items:center}.week-nav>button{cursor:pointer;border:0;background:transparent;color:var(--t);font-size:23px}
+#agenda-week{gap:2px;background:transparent;margin:0}#agenda-week button{position:relative;padding:7px 0 10px;display:grid;justify-items:center;gap:4px;border-radius:12px}
+#agenda-week small{font-size:.68rem}#agenda-week button[aria-pressed=true]{background:var(--deep);color:white}#agenda-week button[data-events=true]::after{content:'';position:absolute;bottom:3px;background:currentColor;width:3px;height:3px;border-radius:50%}
+#agenda-mini{margin:0;gap:6px;max-height:180px;overflow:auto}#agenda-mini p{margin:6px 0;color:var(--m)}
+.agenda-entry{display:flex;align-items:center;text-align:left;background:var(--s);color:var(--t);border:1px solid var(--l);border-radius:11px;padding:10px;gap:10px;cursor:pointer}.agenda-entry time{font-weight:650;font-variant-numeric:tabular-nums}.agenda-entry>span{display:grid;gap:2px;padding-left:9px;border-left:3px solid var(--line,var(--brand));overflow-wrap:anywhere}.agenda-entry[data-kind="1"]{--line:#c89532}.agenda-entry[data-kind="2"]{--line:#39867c}.agenda-entry[data-kind="3"]{--line:#8467a8}.agenda-entry small{color:var(--m)}
+.calendar-foot{margin-top:auto;border-top:1px solid var(--l);padding-top:10px}
+.period-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.period-card{min-width:0;margin:0;position:relative;padding:clamp(14px,1.5vw,24px);overflow:hidden}.period-card h2{margin:0;font-size:.88rem}.tile-title{align-items:flex-start;flex-wrap:wrap;gap:4px}
+.metric-delta{font:550 .68rem system-ui;color:var(--m)}.metric-delta[data-trend="1"]{color:var(--ok)}.metric-delta[data-trend="-1"]{color:var(--bad)}
+.metric-value{display:block;margin:14px 0 6px;font-size:clamp(23px,2.4vw,38px);letter-spacing:-.055em;font-variant-numeric:tabular-nums}
+.period-card svg{display:block;width:52%;height:26px;margin-left:auto;max-width:120px}.period-card svg path{fill:none;stroke:var(--brand);stroke-width:2}
+.period-card:nth-child(3){background:linear-gradient(120deg,var(--brand),var(--deep));color:white}.period-card:nth-child(3) :is(h2,.metric-delta){color:white}.period-card:nth-child(3) path{stroke:white}
+.activity-details{margin:16px 0}.activity-details summary{cursor:pointer;color:var(--m);font-weight:600}.activity-details[open] summary{margin-bottom:14px}
+@media(min-width:1025px){body>header{box-shadow:inset 0 1px #fff6,0 12px 30px #30130928}main{box-shadow:inset 0 1px #ffffff80,0 18px 48px #29120a25}}
+@media(max-width:980px){.period-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.atelier-lead{grid-template-columns:minmax(0,1fr)}.period-tabs button{min-height:36px}.revenue-panel{padding:18px}.calendar-date>b{font-size:44px}.week-nav>button{min-height:44px}}
+@media(prefers-reduced-motion:no-preference){html[data-motion=on] .pg.on>.hero{animation:juga-heading .42s ease-out both!important}html[data-motion=on] .goal-ring{transition:--attainment .85s ease}html[data-motion=on] .period-card:hover{box-shadow:inset 0 1px #fff9,0 9px 22px #3019131c;transform:translateY(-2px);transition:transform .28s,box-shadow .28s}}
+@keyframes juga-heading{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+/* Carry the dashboard's hierarchy through the operational pages. */
+body>main .hero p{max-width:65ch;line-height:1.55}
+:is(#p-new,#p-budget,#p-watch,#p-team,#p-plan,#p-chat,#p-stock) .card{border-radius:18px;border-color:color-mix(in srgb,var(--s) 75%,transparent);box-shadow:inset 0 1px var(--glass-edge),0 8px 26px #39221510}
+:is(#p-new,#p-budget,#p-team,#p-watch) .card :is(input:not([type=checkbox],[type=radio],[type=color]),textarea,select){border-color:color-mix(in srgb,var(--l) 82%,transparent);border-radius:9px}
+.listing-preview .preview-cover,#chat-log,#plan-scroll,#watch-list{border-radius:13px}
+#p-budget .big,.team-total{font-variant-numeric:tabular-nums;letter-spacing:-.05em}
+.chat-bubble.mine{background:color-mix(in srgb,var(--active) 90%,var(--s));border:1px solid var(--glass-edge)}
+#p-stock .it{border-radius:16px;box-shadow:0 6px 20px #39221512}.member-card .member-avatar{box-shadow:inset 0 1px #fff8,0 4px 10px #2112}
+.period-card:nth-child(1){border-top:2px solid color-mix(in srgb,var(--brand) 60%,var(--s))}.period-card:nth-child(2) svg path{stroke:var(--stock-idle)}.period-card:nth-child(4) svg path{stroke:var(--reserve)}
