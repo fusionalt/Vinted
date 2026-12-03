@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
 <meta name="theme-color" content="#60362e">
-<link rel="stylesheet" href="style.css?v=agenda-1">
-<link rel="stylesheet" href="dashboard.css?v=agenda-1">
-<link rel="stylesheet" href="design.css?v=agenda-1">
-<link rel="stylesheet" href="workspace.css?v=agenda-1">
+<link rel="stylesheet" href="style.css?v=agenda-2">
+<link rel="stylesheet" href="dashboard.css?v=agenda-2">
+<link rel="stylesheet" href="design.css?v=agenda-2">
+<link rel="stylesheet" href="workspace.css?v=agenda-2">
 <script>if (localStorage.getItem('fusiona-theme') !== 'sombre') document.documentElement.dataset.theme = 'clair';</script>
 </head>
 <body>
@@ -51,7 +51,7 @@
     <button id="n-plan" onclick="go('plan')">Planning</button>
     <button id="n-stock" onclick="go('stock')">Mon stock</button>
   </nav>
-  <div class="row" id="nav-tools"><button class="ic" id="motion-toggle" aria-label="Forcer les animations" aria-pressed="false">✦</button><button class="ic" id="sound-toggle" aria-label="Son des compteurs" aria-pressed="false">♪</button><label class="palette-control">Palette <select id="palette"><option value="corail">Corail</option><option value="lagune">Lagune</option><option value="lavande">Lavande</option><option value="nuit">Nuit</option></select></label></div>
+  <div class="row" id="nav-tools"><button class="ic" id="motion-toggle" aria-label="Forcer les animations" aria-pressed="false">✦</button><button class="ic" id="sound-toggle" aria-label="Son des compteurs" aria-pressed="false">♪</button><label class="palette-control">Palette <select id="palette"><option value="corail">Corail</option><option value="lagune">Lagune</option><option value="lavande">Lavande</option><option value="nuit">Nuit</option><option value="noir">Noir</option></select></label></div>
 </header>
 <main>
 <div class="workspace-bar"><button class="stock-link" id="search-open" aria-haspopup="dialog">Rechercher dans Juga <kbd>Q</kbd></button>
@@ -205,6 +205,8 @@
 <label>Titre<input name="title" maxlength="120" required></label><label>Date<input name="date" type="date" required></label>
 <div class="g2"><label>Début<input type="time" name="start" required></label><label>Fin<input type="time" name="end" required></label></div>
 <label>Catégorie<select name="kind"><option>Achat</option><option>Photos</option><option>Expédition</option><option>Autre</option></select></label>
+<fieldset id="event-colors"><legend>Couleur de l’événement</legend><div class="row" id="event-swatches"></div>
+<label class="custom-tint">Couleur personnalisée <input type="color" id="event-tint" value="#ce6756"></label></fieldset>
 <label>Espace<select name="member"><option value="">En commun</option><option>Gatien</option><option>Jules</option></select></label>
 <div class="row"><button class="btn">Enregistrer</button><button type="button" class="btn s" id="plan-cancel">Annuler</button><button type="button" class="btn s" id="plan-delete">Supprimer</button></div></form></dialog>
 <dialog id="global-search" aria-labelledby="search-title"><div class="search-head"><h2 id="search-title">Recherche</h2><button class="ic" aria-label="Fermer la recherche" onclick="this.closest('dialog').close()">×</button></div>
@@ -237,12 +239,13 @@
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="analytics.js?v=agenda-1"></script>
-<script src="app.js?v=agenda-1"></script>
-<script src="equipe.js?v=agenda-1"></script>
-<script src="studio.js?v=agenda-1"></script>
-<script src="counters.js?v=agenda-1"></script>
-<script src="search.js?v=agenda-1"></script>
-<script src="planning.js?v=agenda-1"></script>
+<script src="analytics.js?v=agenda-2"></script>
+<script src="app.js?v=agenda-2"></script>
+<script src="equipe.js?v=agenda-2"></script>
+<script src="studio.js?v=agenda-2"></script>
+<script src="counters.js?v=agenda-2"></script>
+<script src="search.js?v=agenda-2"></script>
+<script src="planning.js?v=agenda-2"></script>
+<script src="menus.js?v=agenda-2"></script>
 </body>
 </html>
