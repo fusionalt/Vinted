@@ -1,4 +1,5 @@
 function overview(articles) {
+  const oldHour=chartSnapshot($('hour-chart')),oldVolume=chartSnapshot($('volume-chart'));
   const now = new Date();
   const days = Number($('volume-period').value);
   const dayAt = offset => new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
@@ -33,20 +34,14 @@ function overview(articles) {
   $('volume-total').textContent=eur(daily.reduce((a,b)=>a+b,0));
   const box=$('volume-chart');
   box.innerHTML=`<svg viewBox="0 0 ${width} 201" tabindex="0" role="group" aria-label="Ventes par jour. Flèches gauche et droite pour consulter un montant."><defs><linearGradient id="sales-wash" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="var(--accent)" stop-opacity=".24"/><stop offset="1" stop-color="var(--accent)" stop-opacity=".015"/></linearGradient></defs>${grid}<polygon fill="url(#sales-wash)" points="${left},${bottom} ${daily.map((v,i)=>x(i)+','+y(v)).join(' ')} ${right},${bottom}"/><polyline class="chart-line" points="${daily.map((v,i)=>x(i)+','+y(v)).join(' ')}"/><circle class="chart-point" r="4" visibility="hidden"/><text x="${left}" y="198">${formatDate(labels[0])}</text><text x="${right}" y="198" text-anchor="end">${formatDate(now)}</text></svg><output hidden></output>`;
-  const svg=box.firstElementChild, tip=box.lastElementChild, point=svg.querySelector('circle');
-  let selected=days-1;
-  function select(i) {
-    selected=Math.max(0,Math.min(days-1,i));
-    point.setAttribute('cx',x(selected)); point.setAttribute('cy',y(daily[selected]));
-    point.setAttribute('visibility','visible');
-    tip.hidden=false; tip.textContent=formatDate(labels[selected])+' · '+eur(daily[selected]);
-    tip.style.left='clamp(70px,'+(x(selected)/width*100)+'%,calc(100% - 70px))'; tip.style.top=(y(daily[selected])/201*100)+'%';
-  }
-  function hide(){ tip.hidden=true; point.setAttribute('visibility','hidden'); }
-  function track(event){ const rect=svg.getBoundingClientRect(); select(Math.round((((event.clientX-rect.left)/rect.width)*width-left)/(right-left)*(days-1))); }
-  svg.onpointermove=track; svg.onpointerdown=track; svg.onpointerleave=hide;
-  svg.onfocus=()=>select(selected); svg.onblur=hide;
-  svg.onkeydown=e=>{ if (['ArrowLeft','ArrowRight'].includes(e.key)) { e.preventDefault(); select(selected+(e.key==='ArrowRight'?1:-1)); } };
+  box.querySelector('circle').remove();
+  box.querySelector('output').remove();
+  chartProbe(box,box.querySelector('polyline'),labels.map(formatDate),i=>eur(daily[i]),top,bottom);
+  const hourBox=$('hour-chart');
+  const hours=Array.from({length:24},(_,i)=>String(i).padStart(2,'0')+' h');
+  chartProbe(hourBox,hourBox.querySelector('.chart-previous'),hours,i=>
+    (i<=now.getHours()?'Aujourd’hui '+eur(today[i])+' · ':'')+'Hier '+eur(yesterday[i]),8,100);
+  morphChart(box,oldVolume);morphChart(hourBox,oldHour);
   $('volume-period').onchange=()=>{stopCounters();overview(workspaceStock());animateData('dash');};
   const colors=['var(--stock-idle)','var(--accent)','var(--reserve)','var(--ok)'];
   const total = counts.reduce((sum,n)=>sum+n,0);
@@ -63,4 +58,108 @@ function overview(articles) {
   const legend = document.createElement('div');
   legend.innerHTML = statuses.map((s,i)=>`<p><i style="background:${colors[i]}"></i>${s}<b>${counts[i]}</b></p>`).join('');
   $('overview-stock').replaceChildren(wheel,legend);
+}
+/* Capture the current geometry, including an interrupted transition. */
+function chartSnapshot(box) {
+  const lines = [...box.querySelectorAll('polyline')].map(line =>
+    Array.from(line.points, p => [p.x,p.y]));
+  const bars = [...box.querySelectorAll('rect')].map(bar =>
+    ['x','y','width','height'].map(name=>Number(bar.getAttribute(name))));
+  return {lines,bars};
+}
+function sampleSeries(values,t) {
+  const index=Math.max(0,Math.min(1,t))*(values.length-1);
+  const a=values[Math.floor(index)], b=values[Math.ceil(index)], f=index%1;
+  return a.map((v,k)=>v+(b[k]-v)*f);
+}
+function morphChart(box,previous) {
+  const target=chartSnapshot(box), svg=box.querySelector('svg');
+  if(!svg || !box.clientWidth || document.hidden || document.documentElement.dataset.motion!=='on')return;
+  const lines=[...svg.querySelectorAll('polyline')], bars=[...svg.querySelectorAll('rect')];
+  const area=svg.querySelector('polygon'), dots=[...svg.querySelectorAll('circle:not(.probe-dot)')];
+  const mix=(a,b,t)=>a+(b-a)*t;
+  function paint(t) {
+    target.lines.forEach((points,i)=>{
+      const old=previous.lines[i];
+      if(!old?.length || !points.length)return;
+      const frame=points.map((p,j)=>{
+        const start=sampleSeries(old,j/Math.max(1,points.length-1));
+        return p.map((v,k)=>mix(start[k],v,t));
+      });
+      const coords=frame.map(p=>p.join(',')).join(' ');
+      lines[i].setAttribute('points',coords);
+      if(area)area.setAttribute('points',frame[0][0]+',177 '+coords+' '+frame.at(-1)[0]+',177');
+      if(box.id==='hour-chart' && i===1 && dots[0]){
+        dots[0].setAttribute('cx',frame.at(-1)[0]);dots[0].setAttribute('cy',frame.at(-1)[1]);
+      }
+      if(box.id==='c-mois')frame.forEach(([x,y],j)=>{
+        const point=dots[i*points.length+j];
+        if(point){point.setAttribute('cx',x);point.setAttribute('cy',y);}
+      });
+    });
+    bars.forEach((node,i)=>{
+      const end=target.bars[i], prior=previous.bars.at(i-target.bars.length);
+      const start=prior || [end[0],end[1]+end[3],end[2],0];
+      ['x','y','width','height'].forEach((key,k)=>node.setAttribute(key,mix(start[k],end[k],t)));
+    });
+    svg.dispatchEvent(new Event('chartframe'));
+  }
+  if(JSON.stringify(previous)===JSON.stringify(target))return;
+  const start=performance.now();paint(0);
+  function step(now){
+    if(!svg.isConnected)return;
+    const t=document.hidden || !box.clientWidth || document.documentElement.dataset.motion!=='on'?1:Math.min(1,(now-start)/820);
+    paint(t*t*(3-2*t));if(t<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* Follow the visible segment. Report the nearest measured sample in the tip. */
+function chartProbe(box,line,labels,describe,top,bottom) {
+  const svg=box.querySelector('svg'),ns='http://www.w3.org/2000/svg';
+  const marker=document.createElementNS(ns,'g'),guide=document.createElementNS(ns,'line'),dot=document.createElementNS(ns,'circle');
+  marker.setAttribute('visibility','hidden');marker.style.pointerEvents='none';
+  guide.setAttribute('class','probe-line');guide.setAttribute('y1',top);guide.setAttribute('y2',bottom);
+  dot.setAttribute('class','probe-dot');dot.setAttribute('r',4);
+  marker.append(guide,dot);svg.append(marker);
+  const tip=document.createElement('output');tip.className='probe-tip';tip.hidden=true;box.append(tip);
+  svg.setAttribute('tabindex','0');svg.setAttribute('role','group');
+  let position=null;
+  function show(f){
+    position=Math.max(0,Math.min(1,f));
+    const points=line.points;
+    const n=position*(points.length-1),a=points[Math.floor(n)],b=points[Math.ceil(n)];
+    const x=a.x+(b.x-a.x)*(n%1);
+    let y=a.y+(b.y-a.y)*(n%1);
+    if(box.id==='hour-chart'){
+      const current=svg.querySelector('.chart-line').points;
+      if(n<=current.length-1){
+        const left=current[Math.floor(n)],right=current[Math.ceil(n)];
+        y=left.y+(right.y-left.y)*(n%1);
+      }
+    }
+    guide.setAttribute('x1',x);guide.setAttribute('x2',x);
+    dot.setAttribute('cx',x);dot.setAttribute('cy',y);marker.setAttribute('visibility','visible');
+    const i=Math.round(position*(labels.length-1));
+    tip.textContent=labels[i]+' · '+describe(i);tip.hidden=false;
+    const p=new DOMPoint(x,y).matrixTransform(svg.getScreenCTM()),r=box.getBoundingClientRect();
+    const half=tip.offsetWidth/2;
+    tip.style.left=Math.max(half,Math.min(r.width-half,p.x-r.left))+'px';
+    tip.style.top=Math.max(tip.offsetHeight+6,p.y-r.top-6)+'px';
+  }
+  function hide(){position=null;tip.hidden=true;marker.setAttribute('visibility','hidden');}
+  function track(e){
+    const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse()).x;
+    const points=line.points,first=points[0].x,last=points[points.length-1].x;
+    show((x-first)/(last-first||1));
+  }
+  svg.onpointermove=svg.onpointerdown=track;svg.onpointerleave=hide;
+  svg.onfocus=()=>show(1);svg.onblur=hide;
+  svg.onkeydown=e=>{
+    if(e.key==='Escape'){hide();return;}
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    show(e.key==='Home'?0:e.key==='End'?1:(Math.round((position??1)*(labels.length-1))+(e.key==='ArrowLeft'?-1:1))/Math.max(1,labels.length-1));
+  };
+  svg.addEventListener('chartframe',()=>{if(position!==null)show(position);});
 }

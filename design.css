@@ -78,3 +78,7 @@ header,.card,.it,.kpi {border-color:var(--l);box-shadow:inset 0 1px var(--glass-
 @keyframes intro-ink{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes intro-exit{from{opacity:1}to{opacity:0}}
 @media(prefers-reduced-motion:reduce){#juga-intro[open],#juga-intro .intro-sign *{animation:none!important}}
+#hour-chart,#volume-chart,#c-mois{position:relative}
+.probe-line{stroke:var(--m);stroke-width:1;stroke-dasharray:3 4;vector-effect:non-scaling-stroke}
+.probe-dot{fill:var(--accent);stroke:var(--s);stroke-width:2;vector-effect:non-scaling-stroke}
+#hour-chart .probe-tip,#volume-chart .probe-tip,#c-mois .probe-tip{position:absolute;z-index:2;pointer-events:none;transform:translate(-50%,-100%);background:var(--s);color:var(--t);border:1px solid var(--l);border-radius:7px;box-shadow:var(--sh);font-size:.77rem;line-height:1.3;padding:6px 9px;white-space:normal;max-width:min(100%,290px);width:max-content;font-variant-numeric:tabular-nums}

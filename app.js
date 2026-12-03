@@ -62,21 +62,6 @@ function animateData(page){
     dataAnimations.add(animation);
     animation.onfinish=()=>dataAnimations.delete(animation);
   }
-  for(const line of panel.querySelectorAll('svg polyline')){
-    if(line.classList.contains('chart-previous')){
-      play(line,[{opacity:0},{opacity:1}],440);
-      continue;
-    }
-    const length=line.getTotalLength();
-    if(length>0)play(line,[{strokeDasharray:String(length),strokeDashoffset:String(length)},{strokeDasharray:String(length),strokeDashoffset:'0'}],590);
-  }
-  for(const node of panel.querySelectorAll('#c-mois circle,#hour-chart circle')){
-    play(node,[{opacity:0},{opacity:0,offset:.6},{opacity:1}],590);
-  }
-  for(const node of panel.querySelectorAll('.status-track,.bar i,#obj-b,#c-mois rect')){
-    const vertical=node.tagName.toLowerCase()==='rect';
-    play(node,[{transform:vertical?'scaleY(0)':'scaleX(0)'},{transform:vertical?'scaleY(1)':'scaleX(1)'}],500);
-  }
   for(const wheel of panel.querySelectorAll('.stock-wheel')) {
     play(wheel,[{opacity:.3,transform:'scale(.94)'},{opacity:1,transform:'scale(1)'}],490);
   }
@@ -85,28 +70,7 @@ function animateData(page){
       play(row,[{opacity:.35},{opacity:1}],480);
     }
   }
-  const elements=[...panel.querySelectorAll('#hour-total,#watch-balance,#volume-total,#kpis .kpi b,.big,#team-total,#preview-price,#preview-cost,#preview-profit,#v-out .sum b,#t-out .pr b,.pc>b,.t2 td.r')].slice(0,40);
-  const counters=elements.flatMap(node=>{
-    const label=node.textContent, match=label.match(/^(-?\d+)(,\d+)?( €| %| j)$/);
-    if(!match)return [];
-    const number=Number((match[1]+(match[2]||'')).replace(',','.'));
-    return number?[{node,label,last:label,number,digits:(match[2]?.length||1)-1,unit:match[3]}]:[];
-  });
-  if(!counters.length)return;
   if(page==='dash')prepareSound();
-  finishCounters=()=>counters.forEach(c=>{if(c.node.textContent===c.last)c.node.textContent=c.label;});
-  const start=performance.now();
-  function draw(now){
-    const p=Math.min(1,(now-start)/1050), fraction=1-(1-p)**3;
-    for(const c of counters){
-      if(!c.node.isConnected || c.node.textContent!==c.last)continue;
-      c.last=(c.number*fraction).toFixed(c.digits).replace('.',',')+c.unit;
-      c.node.textContent=c.last;
-    }
-    if(p<1)counterFrame=requestAnimationFrame(draw);
-    else {finishCounters();finishCounters=null;counterFrame=0;if(page==='dash')playCounterTone();}
-  }
-  counterFrame=requestAnimationFrame(draw);
 }
 $('motion-toggle').onclick=()=>{
   forceMotion=!forceMotion;localStorage.setItem('fusiona-anim',forceMotion?'on':'off');updateControls();
@@ -257,7 +221,7 @@ async function imp(event){
 }
 
 /* ---- Tableau de bord ---- */
-function hbars(id,rows){const z=$(id),m=Math.max(1,...rows.map(r=>Math.abs(r[1])));z.innerHTML=rows.length?rows.map((r,i)=>`<div class="hb"><span>${esc(r[0])}</span><div><i style="width:0;background:${r[1]<0?'var(--bad)':COL[i%5]}" data-w="${Math.abs(r[1])/m*100}"></i></div><b>${r[2]}</b></div>`).join(''):'<div class="vide">Pas encore de données</div>';requestAnimationFrame(()=>requestAnimationFrame(()=>z.querySelectorAll('i').forEach(i=>i.style.width=i.dataset.w+'%')))}
+function hbars(id,rows){const z=$(id),prior=new Map([...z.querySelectorAll('.hb')].filter(row=>row.querySelector('i')).map(row=>{const bar=row.querySelector('i');return [row.firstElementChild.textContent,100*bar.getBoundingClientRect().width/(bar.parentElement.clientWidth||1)]})),m=Math.max(1,...rows.map(r=>Math.abs(r[1])));z.innerHTML=rows.length?rows.map((r,i)=>`<div class="hb"><span>${esc(r[0])}</span><div><i style="width:${prior.get(String(r[0]))||0}%;background:${r[1]<0?'var(--bad)':COL[i%5]}" data-w="${Math.abs(r[1])/m*100}"></i></div><b>${r[2]}</b></div>`).join(''):'<div class="vide">Pas encore de données</div>';requestAnimationFrame(()=>requestAnimationFrame(()=>z.querySelectorAll('i').forEach(i=>i.style.width=i.dataset.w+'%')))}
 function dash(){stopCounters();const d=workspaceStock(),V=d.filter(a=>a.statut==='Vendu'),E=d.filter(a=>a.statut!=='Vendu'),sum=(x,f)=>x.reduce((s,a)=>s+f(a),0);
  const ca=sum(V,a=>a.vendu),ben=ca-sum(V,a=>cout(a)),vs=sum(E,a=>cout(a)),vp=sum(E,a=>a.prix),mm=V.length?Math.round(sum(V,a=>a.vendu/cout(a)-1)/V.length*100):0,dur=V.length?Math.round(sum(V,a=>(a.vente-a.ajout)/864e5)/V.length):0;
  const K2=[['Chiffre d\'affaires',eur(ca),''],['Bénéfice net',eur(ben),ben<0?'bad':'ok'],['Valeur du stock (achat)',eur(vs),''],['Valeur potentielle',eur(vp),''],['En stock / vendus',E.length+' / '+V.length,''],['Marge moyenne',mm+' %',''],['Rentabilité',ca?Math.round(ben/sum(V,a=>cout(a))*100)+' %':'0 %',''],['Durée moyenne de stockage',dur+' j','']];
@@ -327,8 +291,9 @@ const _sv=save;save=function(){if($('nom').value.trim()&&$('marque').value.trim(
 function courbe(){const V=workspaceStock().filter(a=>a.statut==='Vendu'),n=S.per==='6 mois'?6:12,now=new Date(),M=[];for(let i=n-1;i>=0;i--){const m=new Date(now.getFullYear(),now.getMonth()-i,1);M.push({k:m.getFullYear()*12+m.getMonth(),l:m.toLocaleDateString('fr-FR',{month:'short'}),ca:0,b:0})}V.forEach(a=>{const d=new Date(a.vente),m=M.find(x=>x.k===d.getFullYear()*12+d.getMonth());if(m){m.ca+=a.vendu;m.b+=a.vendu-cout(a)}});
  const W=720,H=240,Pd=30,mx=Math.max(1,...M.map(m=>Math.max(m.ca,m.b))),lo=Math.min(0,...M.map(m=>m.b)),X=i=>Pd+i*(W-2*Pd)/Math.max(1,M.length-1),Y=v=>H-26-(v-lo)/(mx-lo)*(H-50),
   ln=(k,c)=>`<polyline points='${M.map((m,i)=>X(i)+','+Y(m[k])).join(' ')}' fill='none' stroke='${c}' stroke-width='2.5' stroke-linejoin='round'/>`+M.map((m,i)=>`<circle cx='${X(i)}' cy='${Y(m[k])}' r='4.5' fill='${c}'><title>${m.l} : ${eur(m[k])}</title></circle>`).join('');
- $('c-mois').innerHTML=`<svg viewBox='0 0 ${W} ${H}' width='100%' role='img' aria-label='Ventes et bénéfices par mois'>`+`<path d='M${Pd} ${Y(0)}H${W-Pd}' class='chart-grid'/>`+ln('ca','#417ed4')+ln('b','#10b981')+M.map((m,i)=>`<text x='${X(i)}' y='${H-6}' text-anchor='middle'>${m.l}</text>`).join('')+`</svg><div class='pr'><span style='color:#417ed4'>■</span> Ventes &nbsp; <span style='color:#10b981'>■</span> Bénéfice</div>`}
-const _d3=dash;dash=function(){_d3();const V=workspaceStock().filter(a=>a.statut==='Vendu'),k=document.querySelectorAll('.kpi b'),c0=V.reduce((s,a)=>s+cout(a),0),pos=V.filter(a=>cout(a)>0);if(k[5])k[5].textContent=pos.length?Math.round(pos.reduce((s,a)=>s+a.vendu/cout(a)-1,0)/pos.length*100)+' %':'—';if(k[6]&&c0===0)k[6].textContent=V.length?'Pur bénéfice':'0 %';if(S.mode==='Courbe')courbe();const mz=document.createElement('div');mz.id='mode';mz.className='row';mz.style.marginLeft='8px';$('per').appendChild(mz);chips('mode',['Barres','Courbe'],()=>S.mode,v=>{S.mode=v;dash()})};
+ $('c-mois').innerHTML=`<svg viewBox='0 0 ${W} ${H}' width='100%' role='img' aria-label='Ventes et bénéfices par mois'>`+`<path d='M${Pd} ${Y(0)}H${W-Pd}' class='chart-grid'/>`+ln('ca','#417ed4')+ln('b','#10b981')+M.map((m,i)=>`<text x='${X(i)}' y='${H-6}' text-anchor='middle'>${m.l}</text>`).join('')+`</svg><div class='pr'><span style='color:#417ed4'>■</span> Ventes &nbsp; <span style='color:#10b981'>■</span> Bénéfice</div>`;
+ const box=$('c-mois');chartProbe(box,box.querySelector('polyline'),M.map(m=>m.l),i=>'Ventes '+eur(M[i].ca)+' · Bénéfice '+eur(M[i].b),20,H-26);}
+const _d3=dash;dash=function(){const previous=chartSnapshot($('c-mois'));_d3();const V=workspaceStock().filter(a=>a.statut==='Vendu'),k=document.querySelectorAll('.kpi b'),c0=V.reduce((s,a)=>s+cout(a),0),pos=V.filter(a=>cout(a)>0);if(k[5])k[5].textContent=pos.length?Math.round(pos.reduce((s,a)=>s+a.vendu/cout(a)-1,0)/pos.length*100)+' %':'—';if(k[6]&&c0===0)k[6].textContent=V.length?'Pur bénéfice':'0 %';if(S.mode==='Courbe')courbe();morphChart($('c-mois'),previous);const mz=document.createElement('div');mz.id='mode';mz.className='row';mz.style.marginLeft='8px';$('per').appendChild(mz);chips('mode',['Barres','Courbe'],()=>S.mode,v=>{S.mode=v;dash()})};
 
 /* ---- Comptes et sauvegarde en ligne (Supabase) ---- */
 const SBURL='https://wcctvhxevsdrvntevmwb.supabase.co',SBKEY='sb_publishable_38T_QxjN3-bslcZEU8x94A_05Z9tln3',LEG=Store.all(),REC=location.hash.includes('type=recovery');
