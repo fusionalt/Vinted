@@ -1,6 +1,6 @@
 const prefix = 'fusiona-' + self.registration.scope + '-';
-const cacheName = prefix + 'atelier-3';
-const files = ['./', 'index.html', 'style.css?v=atelier-3', 'dashboard.css?v=atelier-3', 'app.js?v=atelier-3', 'equipe.js?v=atelier-3', 'analytics.js?v=atelier-3', 'studio.js?v=atelier-3', 'design.css?v=atelier-3', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=atelier-3','search.js?v=atelier-3','planning.js?v=atelier-3','workspace.css?v=atelier-3','menus.js?v=atelier-3','messagerie.sql','chat.js?v=atelier-3','revenue.js?v=atelier-3','manifest.json', 'juga-logo.png', 'juga-icon.png'];
+const cacheName = prefix + 'jugia-1';
+const files = ['./', 'index.html', 'style.css?v=jugia-1', 'dashboard.css?v=jugia-1', 'app.js?v=jugia-1', 'equipe.js?v=jugia-1', 'analytics.js?v=jugia-1', 'studio.js?v=jugia-1', 'design.css?v=jugia-1', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=jugia-1','search.js?v=jugia-1','planning.js?v=jugia-1','workspace.css?v=jugia-1','menus.js?v=jugia-1','messagerie.sql','chat.js?v=jugia-1','revenue.js?v=jugia-1','jugia.js?v=jugia-1','manifest.json', 'juga-logo.png', 'juga-icon.png'];
 const shell = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {

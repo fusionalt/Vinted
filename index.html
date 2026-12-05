@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
 <meta name="theme-color" content="#101113">
-<link rel="stylesheet" href="style.css?v=atelier-3">
-<link rel="stylesheet" href="dashboard.css?v=atelier-3">
-<link rel="stylesheet" href="design.css?v=atelier-3">
-<link rel="stylesheet" href="workspace.css?v=atelier-3">
+<link rel="stylesheet" href="style.css?v=jugia-1">
+<link rel="stylesheet" href="dashboard.css?v=jugia-1">
+<link rel="stylesheet" href="design.css?v=jugia-1">
+<link rel="stylesheet" href="workspace.css?v=jugia-1">
 <script>
 (() => {
   const saved=localStorage.getItem('juga-appearance-v2') || 'console';
@@ -62,7 +62,7 @@
 </header>
 <main>
 <div class="workspace-bar"><span class="desk-crumb">Juga <i>/</i> <b id="desk-location">Tableau de bord</b></span><button class="stock-link" id="search-open" aria-haspopup="dialog">Rechercher dans Juga <kbd>Q</kbd></button>
-<button class="desk-create" type="button" onclick="go('new')">＋ Nouvel article</button><div id="team-switch" role="group" aria-label="Espaces de travail"><button data-member="">En commun</button><button data-member="Gatien">Gatien</button><button data-member="Jules">Jules</button></div></div>
+<button class="jugia-launch" id="jugia-open" aria-haspopup="dialog">✧ Jugia</button><button class="desk-create" type="button" onclick="go('new')">＋ Nouvel article</button><div id="team-switch" role="group" aria-label="Espaces de travail"><button data-member="">En commun</button><button data-member="Gatien">Gatien</button><button data-member="Jules">Jules</button></div></div>
 
 <section class="pg" id="p-chat">
  <div class="card chat-card"><p id="chat-status" role="status"></p><div class="row"><button id="chat-retry" type="button" class="btn s p" hidden>Réessayer la connexion</button><a id="chat-setup" href="messagerie.sql" download hidden>Télécharger le script Supabase</a></div><div id="chat-room" hidden>
@@ -262,21 +262,25 @@
     </fieldset>
     <p id="studio-status" role="status"></p><div class="row"><button class="btn" id="studio-use" disabled>Ajouter à la fiche</button><button class="btn s" id="studio-download" disabled>Télécharger le JPG</button></div>
   </div></div></dialog>
+<dialog id="jugia" aria-labelledby="jugia-title"><header><h2 id="jugia-title">✧ Jugia</h2><button class="ic" aria-label="Fermer Jugia" id="jugia-close">×</button></header>
+<p id="jugia-scope"></p><form id="jugia-form"><label for="jugia-query">Que veux-tu faire ?</label><textarea rows="3" maxlength="600" required id="jugia-query" placeholder="Demain à 14 h, photographier les polos"></textarea>
+<div class="row"><button class="btn" type="submit">Envoyer</button><button type="button" class="btn s" id="jugia-mic" hidden>Dicter</button><button type="button" class="btn s" id="jugia-recap">Récap du jour</button></div></form><p id="jugia-answer" role="status"></p></dialog>
 <dialog id="sale-dialog"><form id="sale-form"><h2>Enregistrer une vente</h2><p id="sale-name"></p>
   <label for="sale-price">Prix de vente réel (€)</label><input id="sale-price" required type="number" min="0" step="0.01">
   <div class="preview-metric"><span>Coût total</span><b id="sale-cost"></b></div>
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="revenue.js?v=atelier-3"></script>
-<script src="analytics.js?v=atelier-3"></script>
-<script src="app.js?v=atelier-3"></script>
-<script src="equipe.js?v=atelier-3"></script>
-<script src="studio.js?v=atelier-3"></script>
-<script src="counters.js?v=atelier-3"></script>
-<script src="search.js?v=atelier-3"></script>
-<script src="planning.js?v=atelier-3"></script>
-<script src="menus.js?v=atelier-3"></script>
-<script src="chat.js?v=atelier-3"></script>
+<script src="revenue.js?v=jugia-1"></script>
+<script src="analytics.js?v=jugia-1"></script>
+<script src="app.js?v=jugia-1"></script>
+<script src="equipe.js?v=jugia-1"></script>
+<script src="studio.js?v=jugia-1"></script>
+<script src="counters.js?v=jugia-1"></script>
+<script src="search.js?v=jugia-1"></script>
+<script src="planning.js?v=jugia-1"></script>
+<script src="menus.js?v=jugia-1"></script>
+<script src="chat.js?v=jugia-1"></script>
+<script src="jugia.js?v=jugia-1"></script>
 </body>
 </html>

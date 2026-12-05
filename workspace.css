@@ -245,3 +245,8 @@ body>main .hero p{max-width:65ch;line-height:1.55}
 }
 @media(max-width:850px){.decision-layout,#t-out{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:540px){.entry-step{padding:10px;margin-block:14px}#t-out .hb{grid-template-columns:minmax(0,1fr) auto!important}#t-out .hb .pr{grid-column:1}#t-out .hb button{grid-column:2;grid-row:1/3}}
+#jugia{box-sizing:border-box;width:min(34rem,calc(100vw - 24px));max-height:85dvh;border:1px solid var(--l);border-radius:18px;padding:clamp(16px,3vw,28px);background:var(--s);color:var(--t);box-shadow:0 24px 80px #0006}
+#jugia::backdrop{background:#080b13aa;backdrop-filter:blur(4px)}
+#jugia>header{position:static;display:flex;align-items:center;justify-content:space-between;width:auto;background:none;border:0;padding:0;box-shadow:none}
+#jugia h2{color:var(--t);margin:0}#jugia-scope{color:var(--m);font-size:.85rem}#jugia-answer{white-space:pre-line;line-height:1.55}#jugia-answer:empty{display:none}#jugia textarea{margin:6px 0 12px;width:100%;box-sizing:border-box}
+.jugia-launch{border:1px solid var(--brand);border-radius:8px;padding:8px 12px;background:var(--s);color:var(--t);cursor:pointer;font-weight:650}#jugia [hidden]{display:none}
