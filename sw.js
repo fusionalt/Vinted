@@ -1,6 +1,6 @@
 const prefix = 'fusiona-' + self.registration.scope + '-';
-const cacheName = prefix + 'prism-2';
-const files = ['./', 'index.html', 'style.css?v=prism-2', 'dashboard.css?v=prism-2', 'app.js?v=prism-2', 'equipe.js?v=prism-2', 'analytics.js?v=prism-2', 'studio.js?v=prism-2', 'design.css?v=prism-2', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=prism-2','search.js?v=prism-2','planning.js?v=prism-2','workspace.css?v=prism-2','menus.js?v=prism-2','messagerie.sql','chat.js?v=prism-2','revenue.js?v=prism-2','manifest.json', 'juga-logo.png', 'juga-icon.png'];
+const cacheName = prefix + 'atelier-3';
+const files = ['./', 'index.html', 'style.css?v=atelier-3', 'dashboard.css?v=atelier-3', 'app.js?v=atelier-3', 'equipe.js?v=atelier-3', 'analytics.js?v=atelier-3', 'studio.js?v=atelier-3', 'design.css?v=atelier-3', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=atelier-3','search.js?v=atelier-3','planning.js?v=atelier-3','workspace.css?v=atelier-3','menus.js?v=atelier-3','messagerie.sql','chat.js?v=atelier-3','revenue.js?v=atelier-3','manifest.json', 'juga-logo.png', 'juga-icon.png'];
 const shell = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {

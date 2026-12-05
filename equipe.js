@@ -313,7 +313,9 @@ function drawWatch() {
   const first = rows.find(x => x.priority === 1);
   $('watch-first').textContent = budgetKnown ? (first?.label || 'Aucun achat prioritaire') : 'Budget à synchroniser';
   const list = $('watch-list');
-  const signature = JSON.stringify([teamMember,ready,budgetKnown,rows]);
+  const query=$('watch-search').value.trim().toLocaleLowerCase('fr');
+  const visible=rows.filter(item=>(item.label+' '+(item.member||'En commun')).toLocaleLowerCase('fr').includes(query));
+  const signature = JSON.stringify([teamMember,ready,budgetKnown,rows,query]);
   if(list.dataset.signature === signature) return;
   list.dataset.signature = signature;
   list.replaceChildren();
@@ -325,13 +327,13 @@ function drawWatch() {
     th.scope = 'col'; header.append(th);
   }
   const body = table.createTBody();
-  if(!rows.length) {
+  if(!visible.length) {
     const cell = body.insertRow().insertCell();
     cell.colSpan = headers.length;
     cell.className = 'watch-empty';
-    cell.textContent = ready ? 'Ajoute ton premier article pour comparer son prix et sa rentabilité.' : 'Chargement des articles…';
+    cell.textContent = rows.length ? 'Aucun achat ne correspond à la recherche.' : ready ? 'Ajoute ton premier article pour comparer son prix et sa rentabilité.' : 'Chargement des articles…';
   }
-  for (const item of rows) {
+  for (const item of visible) {
     const tr = body.insertRow();
     const seasons = watchSeasons[item.kind] || watchSeasons['Toutes saisons'];
     const values = [item.label,eur(item.buy/100),eur(item.sell/100),eur(item.gain/100),

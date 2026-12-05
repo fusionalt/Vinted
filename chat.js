@@ -2,6 +2,7 @@ let chatAccount,chatChannel,chatRows=new Map(),chatReady=false,chatSending=false
 let chatCursor=0,chatOlder=false,chatLoading=false,chatUnread=0,chatRetry=null,chatLastTyping=0,chatTypingTimer;
 let chatAuthor='',chatLive=false;
 const chatText=$('chat-text');
+$('chat-find').addEventListener('input',()=>chatDraw());
 function chatVisible(){return document.body.dataset.pg==='chat'&&!document.hidden;}
 function chatBadge(n){
   chatUnread=n;
@@ -22,14 +23,18 @@ function chatOpen(){
 function chatDraw(bottom=false){
   const log=$('chat-log'),nearEnd=log.scrollHeight-log.scrollTop-log.clientHeight<70;
   log.replaceChildren();
-  const rows=[...chatRows.values()].sort((a,b)=>a.seq-b.seq);
+  const query=$('chat-find').value.trim().toLocaleLowerCase('fr');
+  const rows=[...chatRows.values()].filter(row=>!query || (row.author+' '+row.body).toLocaleLowerCase('fr').includes(query)).sort((a,b)=>a.seq-b.seq);
+  let lastDay;
   for(const row of rows){
     const block=teamNode('article','');block.className='chat-bubble';block.classList.toggle('mine',row.author===chatAuthor);
     const date=new Date(row.created_at);
-    block.append(teamNode('small',row.author+' · '+date.toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})),teamNode('p',row.body));
+    const day=date.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+    if(day!==lastDay){const divider=teamNode('time',day);divider.className='chat-day';log.append(divider);lastDay=day;}
+    block.append(teamNode('small',row.author+' · '+date.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})),teamNode('p',row.body));
     log.append(block);
   }
-  if(chatReady&&!rows.length)log.append(teamNode('p','Votre conversation commence ici.'));
+  if(chatReady&&!rows.length)log.append(teamNode('p',query?'Aucun message chargé ne correspond.':'Votre conversation commence ici.'));
   $('chat-older').hidden=!chatOlder;
   if(bottom||nearEnd)log.scrollTop=log.scrollHeight;
   chatControls();

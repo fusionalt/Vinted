@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
 <meta name="theme-color" content="#101113">
-<link rel="stylesheet" href="style.css?v=prism-2">
-<link rel="stylesheet" href="dashboard.css?v=prism-2">
-<link rel="stylesheet" href="design.css?v=prism-2">
-<link rel="stylesheet" href="workspace.css?v=prism-2">
+<link rel="stylesheet" href="style.css?v=atelier-3">
+<link rel="stylesheet" href="dashboard.css?v=atelier-3">
+<link rel="stylesheet" href="design.css?v=atelier-3">
+<link rel="stylesheet" href="workspace.css?v=atelier-3">
 <script>
 (() => {
   const saved=localStorage.getItem('juga-appearance-v2') || 'console';
@@ -68,7 +68,7 @@
  <div class="card chat-card"><p id="chat-status" role="status"></p><div class="row"><button id="chat-retry" type="button" class="btn s p" hidden>Réessayer la connexion</button><a id="chat-setup" href="messagerie.sql" download hidden>Télécharger le script Supabase</a></div><div id="chat-room" hidden>
  <div class="lb" id="chat-who">Sur cet appareil, j’écris en tant que</div><div class="row" id="chat-authors" role="group" aria-labelledby="chat-who"><button type="button" class="chip" data-name="Gatien">Gatien</button><button type="button" class="chip" data-name="Jules">Jules</button></div>
  <button type="button" class="btn s p" id="chat-older" hidden>Messages précédents</button>
- <div id="chat-log" aria-label="Historique de la conversation"></div><small id="chat-typing" role="status"></small>
+ <label class="chat-search" for="chat-find">Rechercher dans les messages chargés<input type="search" id="chat-find" placeholder="Message ou auteur"></label><div id="chat-log" aria-label="Historique de la conversation"></div><small id="chat-typing" role="status"></small>
  <form id="chat-form"><label for="chat-text">Message</label><textarea id="chat-text" rows="2" maxlength="2000" placeholder="Écris à ton binôme…"></textarea><button class="btn" id="chat-send">Envoyer</button><p id="chat-send-status" role="status"></p></form></div></div></section>
 <section class="pg" id="p-plan">
   <div class="card plan-shell"><div class="plan-toolbar">
@@ -85,7 +85,7 @@
     <label>Espace<select name="member"><option value="">En commun</option><option>Gatien</option><option>Jules</option></select></label>
     <button class="btn" type="submit">Ajouter au tableau</button></form></details>
   <div class="card"><h2>Ordre d’achat</h2><p class="note">Le classement privilégie les achats finançables, puis le gain estimé par euro investi. Les saisons sont des repères indicatifs pour la France.</p>
-  <div id="watch-list" tabindex="0" role="region" aria-label="Tableau des achats à comparer"></div></div>
+  <label class="watch-search">Filtrer les achats<input id="watch-search" type="search" placeholder="Article ou espace" oninput="drawWatch()"></label><div id="watch-list" tabindex="0" role="region" aria-label="Tableau des achats à comparer"></div></div>
 </section>
 <section class="pg on" id="p-dash">
   <div id="period-metrics" class="period-metrics"></div>
@@ -144,12 +144,12 @@
   <div class="entry-layout">
   <div class="card">
     <h2 id="f-titre">Nouvel article</h2>
-    <label for="article-member">Stock de</label><select id="article-member"><option value="">En commun</option><option>Gatien</option><option>Jules</option></select>
+    <fieldset class="entry-step"><legend>Affectation</legend><label for="article-member">Stock de</label><select id="article-member"><option value="">En commun</option><option>Gatien</option><option>Jules</option></select>
     <label for="article-status">Statut de l’article</label>
     <select id="article-status">
       <option>En stock</option><option selected>En vente</option><option>Réservé</option><option hidden disabled>Vendu</option>
     </select>
-    <span class="lb">Informations générales</span>
+    </fieldset><fieldset class="entry-step"><legend>Identité de l’article</legend>
     <div class="g2">
       <div><label>Article (jean, pull, iPhone...)</label><input id="nom" placeholder="jean"><div class="em" id="e-nom"></div></div>
       <div><label>Marque</label><input id="marque" placeholder="Levi's"><div class="em" id="e-marque"></div></div>
@@ -162,12 +162,12 @@
     <span class="lb">Catégorie</span><div class="row" id="f-cat"></div>
     <label for="storage-place">Emplacement dans le stock</label><input id="storage-place" maxlength="100" placeholder="Ex. Étagère 2 · bac B">
     <span class="lb">État</span><div class="row" id="f-etat"></div>
-    <span class="lb">Photos</span>
+    </fieldset><fieldset class="entry-step"><legend>Photographies</legend>
     <button type="button" class="drop" id="drop">Glisse tes photos ici ou clique pour en ajouter</button>
     <input id="file" type="file" accept="image/*" multiple hidden>
     <div class="th" id="th"></div>
     <button class="btn s studio-launch" id="studio-open" type="button">Préparer une photo</button>
-    <span class="lb">Prix et rentabilité</span>
+    </fieldset><fieldset class="entry-step"><legend>Prix et rentabilité</legend>
     <label>Source d'achat (facultatif)</label><input id="source" list="srcl" placeholder="Friperie, vide-grenier, Leboncoin..."><datalist id="srcl"><option value="Friperie"><option value="Vide-grenier"><option value="Leboncoin"><option value="Vinted"><option value="Autre"></datalist>
     <div class="g2">
       <div><label>Prix d'achat (€)</label><input id="achat" type="number" step="0.01" min="0" oninput="calc('achat')"><div class="em" id="e-achat"></div></div>
@@ -175,7 +175,7 @@
       <div><label>Marge voulue (% sur le coût)</label><input id="marge" type="number" step="1" min="0" value="100" oninput="calc('marge')"></div>
       <div><label>Prix voulu (€)</label><input id="prix" type="number" step="0.5" min="0" oninput="calc('prix')"></div>
     </div>
-    <div class="sum" id="sum"></div>
+    <div class="sum" id="sum"></div></fieldset>
     <details style="margin-top:14px"><summary class="lb" style="cursor:pointer">Modèle de description</summary><textarea id="tpl" rows="6"></textarea><p class="note">Utilise {article} {marque} {couleur} {taille} {etat} {details}.</p><button type="button" class="btn s p" id="tpl-r" style="margin-top:8px">Rétablir le modèle</button></details>
     <button class="btn" id="save" onclick="save()">Enregistrer dans mon stock</button>
     <button class="btn s" onclick="gen()">Générer l'annonce</button>
@@ -204,27 +204,27 @@
     <label>Catégorie</label><div class="row" id="f-c"></div>
     <label>Trier par</label><div class="row" id="f-tri"></div></details>
   </div>
-  <div id="liste"></div>
+  <div id="liste"></div><details class="stock-backups"><summary>Sauvegardes et exports</summary>
   <button class="btn s" onclick="exp()">Exporter une sauvegarde</button>
   <button class="btn s" onclick="document.getElementById('imp').click()">Importer une sauvegarde</button>
   <input id="imp" type="file" accept=".json" hidden onchange="imp(event)">
-  <p class="note">La sauvegarde JSON contient les articles de ton stock.</p>
+  <p class="note">La sauvegarde JSON contient les articles de ton stock.</p></details>
 </section>
 
 <section class="pg" id="p-team">
   <div class="hero"><h1 id="team-heading">En commun</h1><p id="team-state" role="status"></p></div><div id="team-profiles"></div>
   <div class="team-grid">
     <section class="card"><h2>Tâches</h2>
-      <form id="task-form"><label for="task-label">À faire</label><input id="task-label" required maxlength="180" placeholder="Photographier le pull Ralph Lauren">
+      <div id="team-tasks"></div><details class="team-entry" open><summary>Créer une tâche</summary><form id="task-form"><label for="task-label">À faire</label><input id="task-label" required maxlength="180" placeholder="Photographier le pull Ralph Lauren">
       <div class="g2"><div><label for="task-article">Article du stock</label><select id="task-article"><option value="">Aucun article associé</option></select></div>
       <div><label for="task-owner">Responsable</label><select id="task-owner"><option value="">À attribuer</option><option>Gatien</option><option>Jules</option></select></div></div>
-      <button class="btn">Ajouter la tâche</button></form><div id="team-tasks"></div>
+      <button class="btn">Ajouter la tâche</button></form></details>
     </section>
     <section class="card"><h2>Apports à la caisse commune</h2><strong class="team-total" id="team-total"></strong>
-      <form id="team-money"><label for="money-owner">Apport de</label><select id="money-owner"><option value="">En commun</option><option>Gatien</option><option>Jules</option></select>
+      <div id="team-ledger"></div><details class="team-entry"><summary>Nouvel apport</summary><form id="team-money"><label for="money-owner">Apport de</label><select id="money-owner"><option value="">En commun</option><option>Gatien</option><option>Jules</option></select>
       <label for="money-value">Montant (€)</label><input required min="0.01" max="99999999" step="0.01" type="number" id="money-value">
       <label for="money-label">Libellé</label><input id="money-label" maxlength="180" placeholder="Apport"><button class="btn">Enregistrer l’apport</button></form>
-      <div id="team-ledger"></div><button class="btn s p" onclick="go('budget')">Ouvrir le budget</button>
+      </details><button class="btn s p" onclick="go('budget')">Ouvrir le budget</button>
     </section>
   </div>
 </section>
@@ -268,15 +268,15 @@
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="revenue.js?v=prism-2"></script>
-<script src="analytics.js?v=prism-2"></script>
-<script src="app.js?v=prism-2"></script>
-<script src="equipe.js?v=prism-2"></script>
-<script src="studio.js?v=prism-2"></script>
-<script src="counters.js?v=prism-2"></script>
-<script src="search.js?v=prism-2"></script>
-<script src="planning.js?v=prism-2"></script>
-<script src="menus.js?v=prism-2"></script>
-<script src="chat.js?v=prism-2"></script>
+<script src="revenue.js?v=atelier-3"></script>
+<script src="analytics.js?v=atelier-3"></script>
+<script src="app.js?v=atelier-3"></script>
+<script src="equipe.js?v=atelier-3"></script>
+<script src="studio.js?v=atelier-3"></script>
+<script src="counters.js?v=atelier-3"></script>
+<script src="search.js?v=atelier-3"></script>
+<script src="planning.js?v=atelier-3"></script>
+<script src="menus.js?v=atelier-3"></script>
+<script src="chat.js?v=atelier-3"></script>
 </body>
 </html>
