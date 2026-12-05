@@ -9,10 +9,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
 <meta name="theme-color" content="#101113">
-<link rel="stylesheet" href="style.css?v=console-1">
-<link rel="stylesheet" href="dashboard.css?v=console-1">
-<link rel="stylesheet" href="design.css?v=console-1">
-<link rel="stylesheet" href="workspace.css?v=console-1">
+<link rel="stylesheet" href="style.css?v=prism-2">
+<link rel="stylesheet" href="dashboard.css?v=prism-2">
+<link rel="stylesheet" href="design.css?v=prism-2">
+<link rel="stylesheet" href="workspace.css?v=prism-2">
 <script>
 (() => {
   const saved=localStorage.getItem('juga-appearance-v2') || 'console';
@@ -61,8 +61,8 @@
   <div class="row" id="nav-tools"><button class="ic" id="motion-toggle" aria-label="Forcer les animations" aria-pressed="false">✦</button><button class="ic" id="sound-toggle" aria-label="Son des compteurs" aria-pressed="false">♪</button><label class="palette-control">Palette <select id="palette"><option value="console">Console</option><option value="corail">Corail</option><option value="lagune">Lagune</option><option value="lavande">Lavande</option><option value="nuit">Nuit</option><option value="noir">Noir</option></select></label></div>
 </header>
 <main>
-<div class="workspace-bar"><button class="stock-link" id="search-open" aria-haspopup="dialog">Rechercher dans Juga <kbd>Q</kbd></button>
-<div id="team-switch" role="group" aria-label="Espaces de travail"><button data-member="">En commun</button><button data-member="Gatien">Gatien</button><button data-member="Jules">Jules</button></div></div>
+<div class="workspace-bar"><span class="desk-crumb">Juga <i>/</i> <b id="desk-location">Tableau de bord</b></span><button class="stock-link" id="search-open" aria-haspopup="dialog">Rechercher dans Juga <kbd>Q</kbd></button>
+<button class="desk-create" type="button" onclick="go('new')">＋ Nouvel article</button><div id="team-switch" role="group" aria-label="Espaces de travail"><button data-member="">En commun</button><button data-member="Gatien">Gatien</button><button data-member="Jules">Jules</button></div></div>
 
 <section class="pg" id="p-chat">
  <div class="card chat-card"><p id="chat-status" role="status"></p><div class="row"><button id="chat-retry" type="button" class="btn s p" hidden>Réessayer la connexion</button><a id="chat-setup" href="messagerie.sql" download hidden>Télécharger le script Supabase</a></div><div id="chat-room" hidden>
@@ -88,11 +88,6 @@
   <div id="watch-list" tabindex="0" role="region" aria-label="Tableau des achats à comparer"></div></div>
 </section>
 <section class="pg on" id="p-dash">
-  <div class="console-overview">
-    <section class="session-card"><div class="session-date" id="desk-date"></div><div class="session-clock"><time id="desk-clock"></time><span>Paris</span></div>
-      <button class="btn s p" onclick="go('today')">Voir les priorités du jour ↗</button></section>
-    <section class="card stock-summary"><h2>Vue du stock</h2><div id="overview-stock"></div></section>
-  </div>
   <div id="period-metrics" class="period-metrics"></div>
   <div class="dash-lead atelier-lead">
     <section class="revenue-panel" aria-labelledby="revenue-name">
@@ -107,6 +102,12 @@
     </aside>
   </div>
 
+  <section class="inventory-board"><h2>Suivi des articles</h2><div id="board-lanes"></div></section>
+  <div class="console-overview">
+    <section class="session-card"><div class="session-date" id="desk-date"></div><div class="session-clock"><time id="desk-clock"></time><span>Paris</span></div>
+      <button class="btn s p" onclick="go('today')">Voir les priorités du jour ↗</button></section>
+    <section class="card stock-summary"><h2>Vue du stock</h2><div id="overview-stock"></div></section>
+  </div>
   <div class="quick-actions">
 <button onclick="go('new')">＋　Ajouter un article</button><button onclick="go('stock')">▦　Consulter le stock</button><button onclick="go('plan')">◷　Voir le planning</button>
 <button onclick="go('watch')">▤　Comparer les achats</button><button onclick="go('budget')">€　Ouvrir le budget</button><button onclick="openTeam(teamMember)">✓　Répartir les tâches</button></div>
@@ -267,15 +268,15 @@
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="revenue.js?v=console-1"></script>
-<script src="analytics.js?v=console-1"></script>
-<script src="app.js?v=console-1"></script>
-<script src="equipe.js?v=console-1"></script>
-<script src="studio.js?v=console-1"></script>
-<script src="counters.js?v=console-1"></script>
-<script src="search.js?v=console-1"></script>
-<script src="planning.js?v=console-1"></script>
-<script src="menus.js?v=console-1"></script>
-<script src="chat.js?v=console-1"></script>
+<script src="revenue.js?v=prism-2"></script>
+<script src="analytics.js?v=prism-2"></script>
+<script src="app.js?v=prism-2"></script>
+<script src="equipe.js?v=prism-2"></script>
+<script src="studio.js?v=prism-2"></script>
+<script src="counters.js?v=prism-2"></script>
+<script src="search.js?v=prism-2"></script>
+<script src="planning.js?v=prism-2"></script>
+<script src="menus.js?v=prism-2"></script>
+<script src="chat.js?v=prism-2"></script>
 </body>
 </html>

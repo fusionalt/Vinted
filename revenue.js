@@ -32,7 +32,39 @@ function sparkPath(values,w,h){
     return 'C'+mid+' '+py+' '+mid+' '+y+' '+x+' '+y;
   }).join(' ');
 }
+function renderInventoryBoard(items){
+  const lanes=['En stock','En vente','Réservé','Vendu'];
+  const columns=lanes.map(status=>{
+    const group=items.filter(item=>item.statut===status);
+    const column=document.createElement('section');
+    const heading=document.createElement('h3');
+    heading.textContent=status;
+    const count=document.createElement('span');
+    count.textContent=group.length;
+    heading.append(count);
+    column.append(heading);
+    for(const item of group.slice(0,3)){
+      const button=document.createElement('button');
+      button.type='button';
+      const name=document.createElement('strong');
+      name.textContent=titre(item);
+      const detail=document.createElement('small');
+      detail.textContent=[item.marque,eur(status==='Vendu'?item.vendu:item.prix)].filter(Boolean).join(' · ');
+      button.append(name,detail);
+      button.onclick=()=>edit(item.id);
+      column.append(button);
+    }
+    if(!group.length){
+      const empty=document.createElement('small');
+      empty.textContent='Aucun article';
+      column.append(empty);
+    }
+    return column;
+  });
+  document.getElementById('board-lanes').replaceChildren(...columns);
+}
 function renderRevenue(items){
+  renderInventoryBoard(items);
   const report=salesReport(items,salesWindow,Date.now());
   const fmt=(v,k)=>v==null?'—':k==='count'?String(v):eur(v);
   const dayFmt=new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short'});
@@ -53,11 +85,16 @@ function renderRevenue(items){
   const box=$('revenue-chart'),old=chartSnapshot(box),compare=$('sales-compare').checked;
   const high=Math.max(1,...report.current.map(b=>b.sales),...(compare?report.previous.map(b=>b.sales):[]));
   const rough=high/3,power=10**Math.floor(Math.log10(rough)),step=[1,2,2.5,5,10].find(v=>v*power>=rough)*power;
-  const left=10,right=489,base=149,top=16;
+  const left=24,right=475,base=149,top=16;
   const x=i=>left+i*(right-left)/(report.count-1),y=v=>base-(base-top)*v/(3*step);
   const line=(bins,previous)=>`<polyline points="${bins.map((b,i)=>x(i)+','+y(b.sales)).join(' ')}" stroke="${previous?'#ffdabd':'#fff'}" fill="none"/>`;
   const ticks=Array.from({length:4},(_,i)=>`<path class="rev-grid" d="M${left} ${y(i*step)}H${right}"/><text x="498" y="${y(i*step)+4}">${(i*step).toLocaleString('fr-FR',{notation:'compact'})} €</text>`).join('');
-  box.innerHTML=`<svg viewBox="0 0 568 176" aria-label="Revenus en euros. Flèches gauche et droite pour explorer."><defs><linearGradient id="rev-fill" x2="0" y2="1"><stop stop-color="#fff5df" stop-opacity=".38"/><stop offset="1" stop-color="#fff5df" stop-opacity=".02"/></linearGradient></defs>${ticks}<path class="rev-fill" fill="url(#rev-fill)"/>${line(report.current,false)}${compare?line(report.previous,true):''}<text x="10" y="170">${endLabel(0,0)}</text><text x="489" y="170" text-anchor="end">${endLabel(report.count-1,0)}</text></svg>`;
+  const width=Math.min(32,(right-left)/report.count*.64);
+  const bars=report.current.map((bin,i)=>{
+    const height=base-y(bin.sales);
+    return `<rect class="sales-column" x="${x(i)-width/2}" y="${base-height}" width="${width}" height="${height}" rx="${Math.min(5,width/2)}" fill="url(#sales-column-fill)"/>`;
+  }).join('');
+  box.innerHTML=`<svg viewBox="0 0 568 176" aria-label="Revenus en euros. Flèches gauche et droite pour explorer."><defs><linearGradient id="sales-column-fill" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#57f5ff"/><stop offset=".46" stop-color="#18baff"/><stop offset="1" stop-color="#475cff"/></linearGradient><linearGradient id="rev-fill" x2="0" y2="1"><stop stop-color="#fff5df" stop-opacity=".38"/><stop offset="1" stop-color="#fff5df" stop-opacity=".02"/></linearGradient></defs>${ticks}${bars}<path class="rev-fill" fill="url(#rev-fill)"/>${line(report.current,false)}${compare?line(report.previous,true):''}<text x="10" y="170">${endLabel(0,0)}</text><text x="489" y="170" text-anchor="end">${endLabel(report.count-1,0)}</text></svg>`;
   const svg=box.firstElementChild,lines=svg.querySelectorAll('polyline');
   chartProbe(box,lines[0],report.current.map((b,i)=>endLabel(i,0)),i=>eur(report.current[i].sales)+(compare?' · '+endLabel(i,report.span)+' : '+eur(report.previous[i].sales):''),top,base);
   const curve=lines[0].previousElementSibling,fill=svg.querySelector('.rev-fill');

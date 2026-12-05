@@ -98,6 +98,8 @@ function chips(id,opts,get,set){const z=$(id);z.innerHTML='';opts.forEach(o=>{co
 function go(page) {
   const panel = $('p-'+page);
   if (!panel) return;
+  const locationLabel = document.getElementById('desk-location');
+  locationLabel.textContent = document.getElementById('n-'+page)?.textContent.trim() || panel.querySelector('h1')?.textContent || 'Espace de travail';
   const entering = document.body.dataset.pg !== page;
   stopCounters();
   document.body.dataset.pg = page;
