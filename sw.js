@@ -1,6 +1,6 @@
 const prefix = 'fusiona-' + self.registration.scope + '-';
-const cacheName = prefix + 'agenda-fit';
-const files = ['./', 'index.html', 'style.css?v=atelier-3', 'dashboard.css?v=atelier-3', 'app.js?v=atelier-3', 'equipe.js?v=atelier-3', 'analytics.js?v=atelier-3', 'studio.js?v=atelier-3', 'design.css?v=atelier-3', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=atelier-3','search.js?v=atelier-3','planning.js?v=atelier-3','workspace.css?v=agenda-fit','menus.js?v=atelier-3','messagerie.sql','chat.js?v=atelier-3','revenue.js?v=atelier-3','manifest.json', 'juga-logo.png', 'juga-icon.png'];
+const cacheName = prefix + 'console-1';
+const files = ['./', 'index.html', 'style.css?v=console-1', 'dashboard.css?v=console-1', 'app.js?v=console-1', 'equipe.js?v=console-1', 'analytics.js?v=console-1', 'studio.js?v=console-1', 'design.css?v=console-1', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=console-1','search.js?v=console-1','planning.js?v=console-1','workspace.css?v=console-1','menus.js?v=console-1','messagerie.sql','chat.js?v=console-1','revenue.js?v=console-1','manifest.json', 'juga-logo.png', 'juga-icon.png'];
 const shell = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {

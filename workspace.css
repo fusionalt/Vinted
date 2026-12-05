@@ -110,3 +110,47 @@ body>main .hero p{max-width:65ch;line-height:1.55}
 .chat-bubble.mine{background:color-mix(in srgb,var(--active) 90%,var(--s));border:1px solid var(--glass-edge)}
 #p-stock .it{border-radius:16px;box-shadow:0 6px 20px #39221512}.member-card .member-avatar{box-shadow:inset 0 1px #fff8,0 4px 10px #2112}
 .period-card:nth-child(1){border-top:2px solid color-mix(in srgb,var(--brand) 60%,var(--s))}.period-card:nth-child(2) svg path{stroke:var(--stock-idle)}.period-card:nth-child(4) svg path{stroke:var(--reserve)}
+/* Compact workspace, with data colour reserved for the charts and current actions. */
+.console-overview{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,1fr);gap:12px;margin-bottom:12px}
+.session-card,.stock-summary{margin:0;min-width:0;border-radius:12px;padding:clamp(16px,2vw,26px);border:1px solid var(--l);background:var(--s)}
+.session-card{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 86% 54%,color-mix(in srgb,var(--brand) 24%,transparent),transparent 55%),var(--s)}
+.session-card:after{content:'';position:absolute;inset:0;z-index:-1;background-image:linear-gradient(to right,var(--l) 1px,transparent 1px),linear-gradient(to bottom,var(--l) 1px,transparent 1px);background-size:27px 27px;mask-image:linear-gradient(100deg,transparent 25%,#0007)}
+.session-date{text-transform:capitalize;color:var(--m);font-size:.84rem;font-weight:550}
+.session-clock{display:flex;align-items:baseline;gap:12px;margin:6px 0 13px}.session-clock time{font:550 clamp(38px,4vw,62px)/1.05 Inter,system-ui,sans-serif;letter-spacing:-.07em;font-variant-numeric:tabular-nums}.session-clock span{font-size:.75rem;color:var(--m)}
+.stock-summary h2{margin:0}.stock-summary #overview-stock{margin-top:8px;grid-template-columns:minmax(80px,.9fr) minmax(90px,1.1fr);gap:10px}
+.stock-orbits{position:relative;width:min(100%,112px);margin:auto}.stock-orbits svg{width:100%;height:100%;position:absolute;inset:0}.stock-orbits>div{background:transparent;width:50%;height:50%}
+.period-metrics{margin-bottom:14px}.overview-grid{grid-template-columns:minmax(0,1fr)}
+:root[data-palette=console]{color-scheme:dark;--bg:#0e0f11;--s:#161719;--s2:#202124;--t:#f2f3f5;--m:#aaaeb5;--l:#303236;--rail:#141517;--active:#2b3034;--accent:#65dccc;--brand:#57cfbf;--deep:#253739;--b:#e6e9eb;--bt:#18191b;--ok:#9cda89;--bad:#faa094;--reserve:#a197ef;--stock-idle:#7eb9ff;--glass-edge:#ffffff10;--sh:0 2px 6px #0001}
+[data-palette=console] body{background:#0e0f11}
+[data-palette=console] main{background:#111214;border:0;border-radius:0;box-shadow:none}
+[data-palette=console] body>header{background:#161719;border-color:#292b2e;box-shadow:none}
+[data-palette=console] .workspace-bar{border-color:var(--l);min-height:53px}
+[data-palette=console] .hero h1{font-size:clamp(25px,2.4vw,34px);letter-spacing:-.045em}
+[data-palette=console] .hero{margin:18px 0 16px}
+[data-palette=console] .card,[data-palette=console] main .pg .card,[data-palette=console] .it,[data-palette=console] #kpis .kpi,[data-palette=console] .revenue-panel{background:#17181b;color:var(--t);border:1px solid var(--l);border-radius:11px;box-shadow:0 1px 3px #0002;backdrop-filter:none}
+[data-palette=console] .revenue-panel::before{display:none}
+[data-palette=console] .revenue-head h2{font:600 1rem/1.3 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+[data-palette=console] .revenue-summary>div>small,[data-palette=console] #nav-tools .sy{color:var(--m)}
+[data-palette=console] .period-tabs{background:#101113;border-radius:7px}.period-tabs button{font-variant-numeric:tabular-nums}
+[data-palette=console] .period-tabs button[aria-pressed=true],[data-palette=console] #main-nav button.on{background:#323438;color:#fff;border-radius:6px}
+[data-palette=console] #main-nav button{color:#c3c6cb}[data-palette=console] #main-nav button:hover{background:#242629}
+[data-palette=console] .goal-ring{background:conic-gradient(var(--accent) var(--attainment),#35383c 0)}[data-palette=console] .goal-ring span{background:#17181b}
+[data-palette=console] #revenue-chart svg text{fill:#b9bdc3}[data-palette=console] #revenue-chart .rev-grid{stroke:#ffffff20}
+[data-palette=console] #revenue-chart path[stroke="#fff"]{stroke:var(--accent)}[data-palette=console] #revenue-chart path[stroke="#ffdabd"]{stroke:#9b93cc}
+[data-palette=console] #rev-fill stop{stop-color:var(--accent)}[data-palette=console] #revenue-chart .probe-tip{background:#24272b}
+[data-palette=console] .period-card:nth-child(3) .metric-delta{color:var(--m)}[data-palette=console] .period-card:nth-child(3) svg path{stroke:var(--ok)}
+[data-palette=console] .session-card{background:radial-gradient(ellipse at 78% 15%,#202e47 0%,transparent 55%),linear-gradient(100deg,#18191b,#14171c)}
+[data-palette=console] .quick-actions button{background:#191a1c;border:1px solid var(--l);border-radius:7px}
+[data-palette=console] #juga-intro{background:radial-gradient(ellipse at center,#1b2428,#111214 58%,#0d0e10)}
+[data-palette=console] #juga-intro .btn{background:var(--s2);border-color:var(--l)}
+[data-palette=console] #global-search{background:#151619f5;border:1px solid #383b40;border-radius:14px}
+[data-palette=console] #global-search .search-head h2{display:flex;align-items:center;gap:10px}
+[data-palette=console] #global-search .search-head h2::before{content:'';width:22px;height:22px;border-radius:50%;border:2px solid #44494d;border-top-color:var(--accent);border-right-color:#dbe4e9}
+[data-palette=console] #global-search::backdrop{background:#08090bc7;backdrop-filter:blur(4px)}
+[data-palette=console] #agenda-week button[aria-pressed=true]{color:#eafdf7;background:#28423e}
+[data-palette=console] #p-dash .activity-chart{background:#181b20}
+@media(min-width:1025px){
+ [data-palette=console] body>header{inset:0 auto 0 0;border-radius:0;border-width:0 1px 0 0;width:196px;max-height:100dvh;padding-top:23px}
+ [data-palette=console] main{margin:0 0 0 196px;padding-inline:clamp(20px,3vw,48px)}
+}
+@media(max-width:720px){.console-overview{grid-template-columns:minmax(0,1fr)}.stock-summary #overview-stock{grid-template-columns:104px minmax(0,1fr)}}

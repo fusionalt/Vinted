@@ -48,16 +48,13 @@ function overview(articles) {
   const total = counts.reduce((sum,n)=>sum+n,0);
   const share=total?Math.round(counts[3]/total*100):0;
   $('sold-share').textContent=share+' %';$('sales-ring').style.setProperty('--share',share+'%');
-  let start = 0;
-  const slices = counts.map((count,i) => {
-    const from = start;
-    start += total ? count / total * 100 : 0;
-    return colors[i]+' '+from+'% '+start+'%';
-  });
+  const rings=counts.map((count,i)=>{
+    const pct=total?100*count/total:0,r=54-i*7;
+    return `<circle cx="60" cy="60" r="${r}" stroke="var(--l)"/><circle cx="60" cy="60" r="${r}" stroke="${colors[i]}" pathLength="100" stroke-dasharray="${pct} 100" transform="rotate(-90 60 60)"/>`;
+  }).join('');
   const wheel = document.createElement('div');
-  wheel.className = 'stock-wheel';
-  wheel.style.background = total ? 'conic-gradient('+slices.join(',')+')' : 'var(--l)';
-  wheel.innerHTML = '<div><strong>'+total+'</strong><span>articles</span></div>';
+  wheel.className='stock-wheel stock-orbits';
+  wheel.innerHTML='<svg viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke-width="4">'+rings+'</svg><div><strong>'+total+'</strong><span>articles</span></div>';
   const legend = document.createElement('div');
   legend.innerHTML = statuses.map((s,i)=>`<p><i style="background:${colors[i]}"></i>${s}<b>${counts[i]}</b></p>`).join('');
   $('overview-stock').replaceChildren(wheel,legend);

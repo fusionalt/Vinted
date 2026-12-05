@@ -76,3 +76,16 @@ $('sales-period').onclick=e=>{
 $('sales-compare').onchange=()=>renderRevenue(workspaceStock());
 
 });
+
+// The operational clock follows the team's Paris timezone across devices.
+const deskTime=new Intl.DateTimeFormat('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'});
+const deskDate=new Intl.DateTimeFormat('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'});
+function refreshDeskClock(){
+  const now=new Date();
+  for(const [id,value] of [['desk-clock',deskTime.format(now)],['desk-date',deskDate.format(now)]]){
+    const node=document.getElementById(id);if(node.textContent!==value)node.textContent=value;
+  }
+}
+refreshDeskClock();
+setInterval(()=>{if(!document.hidden)refreshDeskClock();},15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshDeskClock();});

@@ -8,12 +8,18 @@
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Juga">
-<meta name="theme-color" content="#60362e">
-<link rel="stylesheet" href="style.css?v=atelier-3">
-<link rel="stylesheet" href="dashboard.css?v=atelier-3">
-<link rel="stylesheet" href="design.css?v=atelier-3">
-<link rel="stylesheet" href="workspace.css?v=agenda-fit">
-<script>if (localStorage.getItem('fusiona-theme') !== 'sombre') document.documentElement.dataset.theme = 'clair';</script>
+<meta name="theme-color" content="#101113">
+<link rel="stylesheet" href="style.css?v=console-1">
+<link rel="stylesheet" href="dashboard.css?v=console-1">
+<link rel="stylesheet" href="design.css?v=console-1">
+<link rel="stylesheet" href="workspace.css?v=console-1">
+<script>
+(() => {
+  const saved=localStorage.getItem('juga-appearance-v2') || 'console';
+  document.documentElement.dataset.palette=saved;
+  if(!['console','nuit','noir'].includes(saved))document.documentElement.dataset.theme='clair';
+})();
+</script>
 </head>
 <body>
 <dialog id="juga-intro" aria-label="Bienvenue sur Juga">
@@ -52,7 +58,7 @@
     <button id="n-plan" onclick="go('plan')">Planning</button>
     <button id="n-stock" onclick="go('stock')">Mon stock</button>
   </nav>
-  <div class="row" id="nav-tools"><button class="ic" id="motion-toggle" aria-label="Forcer les animations" aria-pressed="false">✦</button><button class="ic" id="sound-toggle" aria-label="Son des compteurs" aria-pressed="false">♪</button><label class="palette-control">Palette <select id="palette"><option value="corail">Corail</option><option value="lagune">Lagune</option><option value="lavande">Lavande</option><option value="nuit">Nuit</option><option value="noir">Noir</option></select></label></div>
+  <div class="row" id="nav-tools"><button class="ic" id="motion-toggle" aria-label="Forcer les animations" aria-pressed="false">✦</button><button class="ic" id="sound-toggle" aria-label="Son des compteurs" aria-pressed="false">♪</button><label class="palette-control">Palette <select id="palette"><option value="console">Console</option><option value="corail">Corail</option><option value="lagune">Lagune</option><option value="lavande">Lavande</option><option value="nuit">Nuit</option><option value="noir">Noir</option></select></label></div>
 </header>
 <main>
 <div class="workspace-bar"><button class="stock-link" id="search-open" aria-haspopup="dialog">Rechercher dans Juga <kbd>Q</kbd></button>
@@ -82,6 +88,12 @@
   <div id="watch-list" tabindex="0" role="region" aria-label="Tableau des achats à comparer"></div></div>
 </section>
 <section class="pg on" id="p-dash">
+  <div class="console-overview">
+    <section class="session-card"><div class="session-date" id="desk-date"></div><div class="session-clock"><time id="desk-clock"></time><span>Paris</span></div>
+      <button class="btn s p" onclick="go('today')">Voir les priorités du jour ↗</button></section>
+    <section class="card stock-summary"><h2>Vue du stock</h2><div id="overview-stock"></div></section>
+  </div>
+  <div id="period-metrics" class="period-metrics"></div>
   <div class="dash-lead atelier-lead">
     <section class="revenue-panel" aria-labelledby="revenue-name">
       <div class="revenue-head"><h2 id="revenue-name">Chiffre d’affaires</h2><div class="period-tabs" id="sales-period" role="group" aria-label="Période des ventes"><button data-window="day">Jour</button><button data-window="week" aria-pressed="true">Semaine</button><button data-window="month">Mois</button><button data-window="year">Année</button></div></div>
@@ -94,7 +106,7 @@
       <div id="agenda-mini"></div><div class="calendar-foot"><button id="mini-add" class="btn p">+ Événement</button><button id="mini-full" class="day-link">Planning complet ↗</button></div>
     </aside>
   </div>
-  <div id="period-metrics" class="period-metrics"></div>
+
   <div class="quick-actions">
 <button onclick="go('new')">＋　Ajouter un article</button><button onclick="go('stock')">▦　Consulter le stock</button><button onclick="go('plan')">◷　Voir le planning</button>
 <button onclick="go('watch')">▤　Comparer les achats</button><button onclick="go('budget')">€　Ouvrir le budget</button><button onclick="openTeam(teamMember)">✓　Répartir les tâches</button></div>
@@ -107,7 +119,7 @@
   </label>
   <div class="overview-grid">
     <section class="card"><h2>Volume brut</h2><strong id="volume-total"></strong><div id="volume-chart"></div></section>
-    <section class="card"><h2>Statuts du stock</h2><div id="overview-stock"></div></section>
+    
   </div>
 
   <div class="card" style="margin-top:16px">
@@ -255,15 +267,15 @@
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="revenue.js?v=atelier-3"></script>
-<script src="analytics.js?v=atelier-3"></script>
-<script src="app.js?v=atelier-3"></script>
-<script src="equipe.js?v=atelier-3"></script>
-<script src="studio.js?v=atelier-3"></script>
-<script src="counters.js?v=atelier-3"></script>
-<script src="search.js?v=atelier-3"></script>
-<script src="planning.js?v=atelier-3"></script>
-<script src="menus.js?v=atelier-3"></script>
-<script src="chat.js?v=atelier-3"></script>
+<script src="revenue.js?v=console-1"></script>
+<script src="analytics.js?v=console-1"></script>
+<script src="app.js?v=console-1"></script>
+<script src="equipe.js?v=console-1"></script>
+<script src="studio.js?v=console-1"></script>
+<script src="counters.js?v=console-1"></script>
+<script src="search.js?v=console-1"></script>
+<script src="planning.js?v=console-1"></script>
+<script src="menus.js?v=console-1"></script>
+<script src="chat.js?v=console-1"></script>
 </body>
 </html>

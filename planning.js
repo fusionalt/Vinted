@@ -181,9 +181,9 @@ $('plan-delete').onclick=()=>{
 const palette=$('palette');
 function applyPalette(value){
   document.documentElement.dataset.palette=value;
-  if(['nuit','noir'].includes(value))delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='clair';
-  palette.value=value;localStorage.setItem('juga-palette',value);localStorage.setItem('fusiona-theme',['nuit','noir'].includes(value)?'sombre':'clair');
+  if(['console','nuit','noir'].includes(value))delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme='clair';
+  palette.value=value;localStorage.setItem('juga-appearance-v2',value);localStorage.setItem('juga-palette',value);localStorage.setItem('fusiona-theme',['console','nuit','noir'].includes(value)?'sombre':'clair');
 }
-applyPalette(localStorage.getItem('juga-palette')||(document.documentElement.dataset.theme==='clair'?'corail':'nuit'));
+applyPalette(document.documentElement.dataset.palette||'console');
 palette.onchange=()=>applyPalette(palette.value);
 renderPlanning();
