@@ -73,14 +73,29 @@ function renderRevenue(items){
   const endLabel=(i,offset)=>label(report.start+report.span*(i+1)/report.count-offset);
   $('revenue-range').textContent=({day:'24 dernières heures',week:'7 derniers jours',month:'30 derniers jours',year:'365 derniers jours'})[salesWindow]+' · '+dayFmt.format(report.start)+' – '+dayFmt.format(report.end);
   $('revenue-value').textContent=eur(report.total.sales);
-  const metrics=[['sales','Chiffre d’affaires'],['count','Articles vendus'],['profit','Bénéfice réalisé'],['average','Panier moyen']];
-  $('period-metrics').innerHTML=metrics.map(([k,title])=>{
+  const metrics=[['sales','Chiffre d’affaires','€'],['count','Articles vendus','▤'],['profit','Bénéfice réalisé','↗'],['average','Panier moyen','Ø']];
+  const sold=items.filter(a=>a.statut==='Vendu'&&a.vente&&Number.isFinite(a.vendu)&&new Date(a.vente).getTime()>report.start&&new Date(a.vente).getTime()<=report.end);
+  const best=sold.slice().sort((a,b)=>b.vendu-a.vendu)[0];
+  const statusCount=s=>items.filter(a=>a.statut===s).length;
+  const onSale=statusCount('En vente')+statusCount('Réservé');
+  const sellThrough=report.total.count+onSale?Math.round(report.total.count/(report.total.count+onSale)*100):0;
+  const margin=report.total.sales?Math.round(report.total.profit/report.total.sales*100):null;
+  const stock=[['En stock','idle'],['En vente','sale'],['Réservé','reserve'],['Vendu','sold']].map(([s,c])=>[s,c,statusCount(s)]);
+  const stockTotal=stock.reduce((t,x)=>t+x[2],0)||1;
+  const detail={
+    sales:()=>`<p class="metric-note">Période précédente <b>${fmt(report.priorTotal.sales,'sales')}</b></p>`,
+    count:()=>`<div class="metric-bar" role="img" aria-label="Répartition du stock">${stock.map(([s,c,n])=>n?`<i class="${c}" style="flex:${n}" title="${s} : ${n}"></i>`:'').join('')}</div><p class="metric-note">Écoulement <b>${sellThrough} %</b> · ${onSale} en vente</p>`,
+    profit:()=>`<div class="metric-gauge"><i style="width:${Math.max(0,Math.min(100,margin||0))}%"></i></div><p class="metric-note">Marge sur ventes <b>${margin===null?'—':margin+' %'}</b></p>`,
+    average:()=>`<p class="metric-note">${best?`Meilleure vente <b>${eur(best.vendu)}</b> · ${esc(nm(best))}`:'Aucune vente sur la période'}</p>`
+  };
+  $('period-metrics').innerHTML=metrics.map(([k,title,icon])=>{
     const v=report.total[k],previous=report.priorTotal[k];
     const change=previous===null||previous===0||v===null?null:Math.round((v-previous)/Math.abs(previous)*100);
-    const delta=change===null?'Sans référence':(change>0?'+':'')+change+' %';
+    const delta=change===null?'1re période':(change>0?'▲ +':change<0?'▼ ':'■ ')+change+' %';
     const values=report.current.filter(b=>k!=='average'||b.count>0).map(b=>b[k]);
     const spark=values.length>1?sparkPath(values,118,26):'';
-    return `<article class="card period-card"><div class="tile-title"><h2>${title}</h2><small class="metric-delta" data-trend="${Math.sign(change||0)}" title="Période précédente : ${fmt(previous,k)}">${delta}</small></div><strong class="metric-value">${fmt(v,k)}</strong><svg viewBox="0 0 118 26" aria-hidden="true"><path d="${spark}"/></svg></article>`;
+    const area=spark?spark+' L116 26 L2 26 Z':'';
+    return `<article class="card period-card" data-k="${k}"><div class="tile-title"><span class="metric-icon" aria-hidden="true">${icon}</span><h2>${title}</h2><small class="metric-delta" data-trend="${Math.sign(change||0)}" title="Période précédente : ${fmt(previous,k)}">${delta}</small></div><strong class="metric-value">${fmt(v,k)}</strong><svg viewBox="0 0 118 26" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="spark-${k}" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".35"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path class="spark-area" d="${area}" fill="url(#spark-${k})"/><path class="spark-line" d="${spark}"/></svg>${detail[k]()}</article>`;
   }).join('');
   const box=$('revenue-chart'),old=chartSnapshot(box),compare=$('sales-compare').checked;
   const high=Math.max(1,...report.current.map(b=>b.sales),...(compare?report.previous.map(b=>b.sales):[]));

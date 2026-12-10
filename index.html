@@ -3,27 +3,35 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Juga</title>
-<link rel="icon" href="juga-icon.png"><link rel="apple-touch-icon" href="juga-icon.png">
+<title>Juga · Gestion de revente</title>
+<meta name="description" content="Juga : stock, ventes, expéditions et budget pour la revente de seconde main.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png"><link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png"><link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="manifest" href="manifest.json">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Juga">
 <meta name="theme-color" content="#101113">
-<link rel="stylesheet" href="style.css?v=jugia-1">
-<link rel="stylesheet" href="dashboard.css?v=jugia-1">
-<link rel="stylesheet" href="design.css?v=jugia-1">
-<link rel="stylesheet" href="workspace.css?v=jugia-1">
+<link rel="stylesheet" href="style.css?v=juga-3">
+<link rel="stylesheet" href="dashboard.css?v=juga-3">
+<link rel="stylesheet" href="design.css?v=juga-3">
+<link rel="stylesheet" href="workspace.css?v=juga-3">
+<link rel="stylesheet" href="theme.css?v=juga-3">
 <script>
+/* Applique l'apparence avant l'affichage pour éviter un flash de couleurs. */
 (() => {
-  const saved=localStorage.getItem('juga-appearance-v2') || 'console';
-  document.documentElement.dataset.palette=saved;
-  if(!['console','nuit','noir'].includes(saved))document.documentElement.dataset.theme='clair';
+  const r=document.documentElement;let l={};
+  try{l=JSON.parse(localStorage.getItem('juga-look-v3')||'{}');}catch{}
+  const mode=(l.mode&&l.mode!=='auto')?l.mode:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');
+  r.dataset.skin='juga';r.dataset.mode=mode;r.dataset.palette=mode==='dark'?'console':'pro';
+  if(mode==='light')r.dataset.theme='clair';
+  for(const k of ['density','radius','font','bg','rail','chart'])if(l[k])r.dataset[k]=l[k];
+  if(!l.bg)r.dataset.bg='halo';
+  r.style.setProperty('--acc',l.acc||'#2f6bff');
 })();
 </script>
 </head>
 <body>
 <dialog id="juga-intro" aria-label="Bienvenue sur Juga">
-  <div class="intro-sign"><img src="juga-logo.png" alt="Juga"><span class="intro-glass" aria-hidden="true"></span></div>
+  <div class="intro-sign"><img src="assets/juga-wordmark.png" alt="Juga"><span class="intro-glass" aria-hidden="true"></span></div>
   <button type="button" class="btn s" autofocus>Passer</button>
 </dialog>
 <script>
@@ -50,7 +58,7 @@
 </script>
 <header>
   <button id="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-tools">Options</button>
-  <div class="logo"><img class="juga-logo" src="juga-logo.png" alt="Juga"></div>
+  <div class="logo"><img class="juga-logo" src="assets/juga-wordmark.png" alt="Juga"></div>
   <nav id="main-nav" aria-label="Navigation principale">
     <button id="n-dash" aria-current="page" class="on" onclick="go('dash')">Tableau de bord</button>
     <button id="n-new" onclick="go('new')">Nouvel article</button>
@@ -256,31 +264,37 @@
       <label><input type="radio" name="backdrop" value="oak"><span class="sw-oak"></span>Sol bois</label>
       <label><input type="radio" name="backdrop" value="plain"><span class="sw-plain"></span>Fond uni</label></div>
       <label for="studio-color">Couleur du fond uni</label><input id="studio-color" type="color" value="#f4f1ea">
-      <label for="studio-brush">Corriger le contour</label><select id="studio-brush"><option value="erase">Effacer du fond</option><option value="restore">Restaurer l’article</option></select>
+      <label for="studio-format">Cadrage</label><select id="studio-format"><option value="portrait">Portrait 3:4, article centré</option><option value="square">Carré, article centré</option><option value="original">Photo d’origine</option></select>
+      <label for="studio-tolerance">Sensibilité du détourage</label><input type="range" id="studio-tolerance" min="12" max="90" value="40">
+      <label for="studio-soft">Adoucir les contours</label><input type="range" id="studio-soft" min="0" max="4" step="0.5" value="1">
+      <label for="studio-brush">Corriger le contour</label><select id="studio-brush"><option value="wand">Baguette : toucher le fond à retirer</option><option value="erase">Pinceau : effacer</option><option value="restore">Pinceau : restaurer l’article</option></select>
       <label for="studio-size">Taille du pinceau</label><input type="range" id="studio-size" min="1" max="18" value="4">
       <div class="row"><button id="studio-undo" class="btn s p">Annuler le trait</button><button id="studio-before" class="btn s p" aria-pressed="false">Voir l’original</button></div>
     </fieldset>
     <p id="studio-status" role="status"></p><div class="row"><button class="btn" id="studio-use" disabled>Ajouter à la fiche</button><button class="btn s" id="studio-download" disabled>Télécharger le JPG</button></div>
   </div></div></dialog>
 <dialog id="jugia" aria-labelledby="jugia-title"><header><h2 id="jugia-title">✧ Jugia</h2><button class="ic" aria-label="Fermer Jugia" id="jugia-close">×</button></header>
-<p id="jugia-scope"></p><form id="jugia-form"><label for="jugia-query">Que veux-tu faire ?</label><textarea rows="3" maxlength="600" required id="jugia-query" placeholder="Demain à 14 h, photographier les polos"></textarea>
-<div class="row"><button class="btn" type="submit">Envoyer</button><button type="button" class="btn s" id="jugia-mic" hidden>Dicter</button><button type="button" class="btn s" id="jugia-recap">Récap du jour</button></div></form><p id="jugia-answer" role="status"></p></dialog>
+<p id="jugia-scope"></p><small class="note">Jugia utilise le modèle local disponible ou, si activé, transmet la demande et un extrait de l’espace à Mistral.</small><div id="jugia-log" role="log" aria-label="Conversation avec Jugia"></div><form id="jugia-form"><label for="jugia-query">Que veux-tu faire ?</label><textarea rows="3" maxlength="3000" required id="jugia-query" placeholder="Demain à 14 h, photographier les polos"></textarea>
+<div class="row"><button class="btn" type="submit">Envoyer</button><button type="button" class="btn s" id="jugia-mic" hidden>Dicter</button><button type="button" class="btn s" id="jugia-recap">Récap du jour</button></div></form><button type="button" class="btn s p" id="jugia-clear">Effacer la conversation</button><p id="jugia-answer" role="status"></p></dialog>
 <dialog id="sale-dialog"><form id="sale-form"><h2>Enregistrer une vente</h2><p id="sale-name"></p>
   <label for="sale-price">Prix de vente réel (€)</label><input id="sale-price" required type="number" min="0" step="0.01">
   <div class="preview-metric"><span>Coût total</span><b id="sale-cost"></b></div>
   <div class="preview-metric"><span>Bénéfice réalisé</span><b id="sale-profit"></b></div>
   <button class="btn">Confirmer la vente</button><button class="btn s" type="button" onclick="document.getElementById('sale-dialog').close()">Annuler</button>
 </form></dialog>
-<script src="revenue.js?v=jugia-1"></script>
-<script src="analytics.js?v=jugia-1"></script>
-<script src="app.js?v=jugia-1"></script>
-<script src="equipe.js?v=jugia-1"></script>
-<script src="studio.js?v=jugia-1"></script>
-<script src="counters.js?v=jugia-1"></script>
-<script src="search.js?v=jugia-1"></script>
-<script src="planning.js?v=jugia-1"></script>
-<script src="menus.js?v=jugia-1"></script>
-<script src="chat.js?v=jugia-1"></script>
-<script src="jugia.js?v=jugia-1"></script>
+<script src="revenue.js?v=juga-3"></script>
+<script src="analytics.js?v=juga-3"></script>
+<script src="app.js?v=juga-3"></script>
+<script src="equipe.js?v=juga-3"></script>
+<script src="studio.js?v=juga-3"></script>
+<script src="counters.js?v=juga-3"></script>
+<script src="search.js?v=juga-3"></script>
+<script src="planning.js?v=juga-3"></script>
+<script src="menus.js?v=juga-3"></script>
+<script src="chat.js?v=juga-3"></script>
+<script src="jugia.js?v=juga-3"></script>
+<script src="colis.js?v=juga-3"></script>
+<script src="filtres.js?v=juga-3"></script>
+<script src="reglages.js?v=juga-3"></script>
 </body>
 </html>
