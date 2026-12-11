@@ -1,6 +1,6 @@
 const prefix = 'fusiona-' + self.registration.scope + '-';
-const cacheName = prefix + 'juga-3';
-const files = ['./', 'index.html', 'style.css?v=juga-3', 'dashboard.css?v=juga-3', 'app.js?v=juga-3', 'equipe.js?v=juga-3', 'analytics.js?v=juga-3', 'studio.js?v=juga-3', 'design.css?v=juga-3', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=juga-3','search.js?v=juga-3','planning.js?v=juga-3','workspace.css?v=juga-3','menus.js?v=juga-3','messagerie.sql','chat.js?v=juga-3','revenue.js?v=juga-3','jugia.js?v=juga-3','manifest.json','theme.css?v=juga-3','colis.js?v=juga-3','filtres.js?v=juga-3','reglages.js?v=juga-3','assets/juga-wordmark.png','assets/favicon-32.png','assets/favicon-64.png','assets/apple-touch-icon.png','assets/icon-192.png','assets/icon-512.png'];
+const cacheName = prefix + 'juga-4';
+const files = ['./', 'index.html', 'style.css?v=juga-4', 'dashboard.css?v=juga-4', 'app.js?v=juga-4', 'equipe.js?v=juga-4', 'analytics.js?v=juga-4', 'studio.js?v=juga-4', 'design.css?v=juga-4', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=juga-4','search.js?v=juga-4','planning.js?v=juga-4','workspace.css?v=juga-4','menus.js?v=juga-4','messagerie.sql','chat.js?v=juga-4','revenue.js?v=juga-4','jugia.js?v=juga-4','manifest.json','theme.css?v=juga-4','colis.js?v=juga-4','filtres.js?v=juga-4','refonte.js?v=juga-4','refonte.css?v=juga-4','reglages.js?v=juga-4','assets/juga-wordmark.png','assets/favicon-32.png','assets/favicon-64.png','assets/apple-touch-icon.png','assets/icon-192.png','assets/icon-512.png'];
 const shell = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {

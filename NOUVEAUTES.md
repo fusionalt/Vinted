@@ -41,11 +41,32 @@
 - Cadrage automatique : l'article est centré en portrait 3:4 ou en carré.
 - Photos enregistrées environ 3 fois plus légères.
 
+**Mon stock (nouvelle mise en page)**
+- Panneau de filtres à gauche : statut, marque, taille, état, catégorie, âge en stock, « Qui dorment », « Sans photo ». Chaque choix affiche le nombre d'articles, et tu peux en cocher plusieurs.
+- Trois affichages : Liste (tableau), Galerie (photos) et Colonnes. En Colonnes, sur ordinateur, tu fais glisser une carte pour changer son statut.
+- Barre « depuis combien de jours » en couleur : bleu, puis orange, puis rouge.
+- Coche plusieurs articles pour les baisser de 10 %, les réserver, les mettre en vente ou les supprimer d'un coup. Le total coût, prix et marge s'affiche en bas.
+- Clique sur le nom d'un article pour ouvrir sa fiche.
+
+**Nouvel article (assistant en 4 étapes)**
+- Photos, puis Infos, puis Prix, puis Annonce. Tu peux cliquer sur une étape pour y aller directement.
+- À droite, un aperçu de l'annonce comme sur un téléphone, avec le pourcentage de fiche remplie.
+- À l'étape Prix, Juga montre tes ventes comparables et propose 3 prix : prudent, médiane, haut.
+- Si un champ obligatoire manque, Juga t'emmène à la bonne étape.
+
+**Verdict d'achat + panier de chine**
+- Gros champ pour le prix demandé, et une jauge Passer / Négocier / Acheter qui bouge en direct.
+- Les ventes comparables sont affichées en points sur une ligne, avec ton prix pour comparer.
+- Message de négociation prêt à copier.
+- « Ajouter au panier de chine » : les articles repérés sont classés du plus rentable au moins rentable, dans la limite de ton budget. C'est la même liste que le Comparateur, donc elle est synchronisée entre ton téléphone et ton ordi.
+
 ## Limites à connaître
 
 - **Rappels de colis** : la notification ne s'affiche que quand Juga est ouvert. Sur iPhone, il faut d'abord ajouter Juga à l'écran d'accueil.
   Pour recevoir un rappel quand l'app est fermée, il faudrait un serveur (Supabase Edge Function + Web Push). Ce n'est pas encore fait.
 - **Détourage** : il marche bien sur un fond uni (mur, drap, sol clair). Sur un fond chargé ou de la même couleur que le vêtement, il faut corriger à la baguette ou au pinceau.
+- **Verdict et prix conseillés** : ils se basent sur VOS ventes des 12 derniers mois. Avec moins de 5 ventes du même article, Juga affiche « à confirmer » : prends-le comme un repère, pas comme une certitude.
+- **Glisser-déposer (Colonnes)** : il marche à la souris. Sur iPhone et iPad, utilise le bouton « ⋯ » de la carte.
 - **Ventes passées** : elles ne sont pas suivies automatiquement, pour ne pas créer des dizaines de colis « en retard ». Utilise « Suivre une vente passée ».
 
 ## Mettre en ligne
