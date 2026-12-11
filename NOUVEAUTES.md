@@ -60,6 +60,40 @@
 - Message de négociation prêt à copier.
 - « Ajouter au panier de chine » : les articles repérés sont classés du plus rentable au moins rentable, dans la limite de ton budget. C'est la même liste que le Comparateur, donc elle est synchronisée entre ton téléphone et ton ordi.
 
+## Version 5 : les autres onglets
+
+**Aujourd'hui (checklist du jour)**
+- Un anneau montre ta progression du jour : tâches faites sur tâches du jour.
+- La liste est rangée par catégorie : colis à expédier, réservations à relancer, prix à baisser, photos à préparer, articles à mettre en vente.
+- Tu coches une ligne quand c'est réglé. Une tâche qui disparaît d'elle-même compte aussi comme faite (exemple : colis déposé, article vendu).
+- À droite : l'agenda du jour et le bénéfice du mois par rapport à ton objectif.
+
+**Expéditions**
+- Même page qu'avant, avec des couleurs : vert = dans les temps, orange = plus de la moitié du délai écoulée, rouge = en retard.
+- Une barre montre le temps déjà consommé sur le délai.
+
+**Budget (porte-monnaie + enveloppes)**
+- Carte porte-monnaie : solde, reste après envies, apports, ventes, dépensé et plafond du mois.
+- Graphique en cascade : apports + ventes − dépensé − en route = solde, puis − envies.
+- Liste des mouvements : ventes, apports et dépenses mélangés, du plus récent au plus ancien.
+- Les colonnes Envies / En route / Reçus deviennent des enveloppes, avec la part de l'argent entré.
+
+**Messagerie**
+- Avatars G / J. Les messages qui se suivent sont regroupés.
+- Fil d'activité mélangé au chat : ventes, colis déposés et livrés, nouveaux articles des 14 derniers jours. Filtre Tout / Messages / Activité.
+- Bouton « 📎 Article » pour joindre un article du stock : il s'affiche en carte dans la conversation et dans le panneau « Partagé dans la conversation ».
+- Réponses rapides : un clic les ajoute au message, rien n'est envoyé tout seul.
+
+**Planning**
+- Une couleur par type : Achat bleu, Photos rose, Expédition vert, Autre jaune. Une couleur choisie à la main reste prioritaire.
+- Nouvelle vue Liste (4 semaines, jour par jour). C'est la vue par défaut sur téléphone.
+- Panneau à gauche : mini-calendrier du mois, filtres par type et par personne, « À venir ».
+
+**Tâches et apports**
+- Tâches en 3 colonnes : À attribuer, En cours (tâche attribuée à quelqu'un, pas finie), Fait.
+- Équilibre des apports Gatien / Jules, avec ce qu'il faudrait verser pour être à égalité.
+- Une carte par personne : tâches faites, ventes, chiffre d'affaires des ventes, apports.
+
 ## Limites à connaître
 
 - **Rappels de colis** : la notification ne s'affiche que quand Juga est ouvert. Sur iPhone, il faut d'abord ajouter Juga à l'écran d'accueil.
@@ -68,6 +102,11 @@
 - **Verdict et prix conseillés** : ils se basent sur VOS ventes des 12 derniers mois. Avec moins de 5 ventes du même article, Juga affiche « à confirmer » : prends-le comme un repère, pas comme une certitude.
 - **Glisser-déposer (Colonnes)** : il marche à la souris. Sur iPhone et iPad, utilise le bouton « ⋯ » de la carte.
 - **Ventes passées** : elles ne sont pas suivies automatiquement, pour ne pas créer des dizaines de colis « en retard ». Utilise « Suivre une vente passée ».
+
+- **Checklist du jour** : la progression est gardée sur l'appareil (pas synchronisée entre téléphone et ordi). Elle repart à zéro chaque jour.
+- **En cours (Tâches)** : il n'y a pas d'état « en cours » dans la base. Une tâche attribuée et pas terminée est considérée comme en cours.
+- **Articles joints dans la messagerie** : le message contient un code [#numéro]. Les anciennes versions de Juga l'affichent comme du texte normal.
+- **Stats par personne** : elles comptent seulement les articles rangés dans l'espace Gatien ou Jules. Les ventes « En commun » ne sont attribuées à personne.
 
 ## Mettre en ligne
 
