@@ -93,7 +93,7 @@ async function encrypt(payload: string, p256dh: string, authSecret: string): Pro
 }
 
 type Sub = { endpoint: string; p256dh: string; auth: string; user_id: string };
-async function push(sub: Sub, message: Record<string, unknown>): Promise<number> {
+async function push(sub: Sub, message: Record<string, unknown>): Promise<{ status: number; reason: string }> {
   const body = await encrypt(JSON.stringify(message), sub.p256dh, sub.auth);
   const res = await fetch(sub.endpoint, {
     method: 'POST',
@@ -106,8 +106,10 @@ async function push(sub: Sub, message: Record<string, unknown>): Promise<number>
     },
     body,
   });
-  await res.body?.cancel();
-  return res.status;
+  const reason = res.ok ? '' : (await res.text()).slice(0, 200);
+  if (res.ok) await res.body?.cancel();
+  else console.log('Push refusé', res.status, new URL(sub.endpoint).host, reason);
+  return { status: res.status, reason };
 }
 
 /* ---------------- Accès à la base (API REST de Supabase) ---------------- */
@@ -124,16 +126,16 @@ const forgetSub = (endpoint: string) => db('juga_push?endpoint=eq.' + encodeURIC
 /* Envoie un message à tous les appareils d'un compte. */
 async function sendToUser(subs: Sub[], message: Record<string, unknown>) {
   let ok = 0;
-  const errors: number[] = [];
+  const errors: string[] = [];
   for (const sub of subs) {
     try {
-      const status = await push(sub, message);
+      const { status, reason } = await push(sub, message);
       if (status >= 200 && status < 300) ok++;
       else {
-        errors.push(status);
+        errors.push(status + (reason ? ' ' + reason : ''));
         if (status === 404 || status === 410) await forgetSub(sub.endpoint); // appareil désabonné
       }
-    } catch (_) { errors.push(0); }
+    } catch (error) { errors.push('0 ' + String((error as Error).message || error)); }
   }
   return { ok, errors };
 }

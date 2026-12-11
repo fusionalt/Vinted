@@ -60,6 +60,15 @@
 - Message de négociation prêt à copier.
 - « Ajouter au panier de chine » : les articles repérés sont classés du plus rentable au moins rentable, dans la limite de ton budget. C'est la même liste que le Comparateur, donc elle est synchronisée entre ton téléphone et ton ordi.
 
+## Version 8 : tableau de bord allégé
+
+- Quatre blocs au lieu d'une longue page : **la carte des chiffres**, **À faire aujourd'hui**, **Dernières ventes** et **Argent qui dort**.
+- La carte des chiffres montre au choix le bénéfice, le chiffre d'affaires ou le nombre de ventes, sur la semaine, le mois ou l'année. Elle compare avec la période précédente au même moment. L'anneau montre l'objectif de bénéfice du mois : un clic dessus permet de le modifier.
+- « À faire aujourd'hui » reprend la checklist de l'onglet Aujourd'hui (les cases cochées sont les mêmes) et ajoute les rendez-vous du jour.
+- « Argent qui dort » liste les articles en vente depuis trop longtemps. Le bouton « Baisser de 10 % » baisse tous les prix d'un coup, après confirmation, sans jamais descendre sous le coût d'achat.
+- Sur téléphone, « À faire aujourd'hui » passe en premier.
+- Rien n'est supprimé : les anciennes statistiques (courbes, marques, sources, top des articles) sont repliées en bas, dans « Statistiques détaillées ».
+
 ## Version 6 : rappels de colis même quand Juga est fermé
 
 - Un serveur Supabase vérifie les colis toutes les 15 minutes et envoie une notification sur les téléphones et ordis activés : à la moitié du délai, puis en cas de retard. Pas de notification entre 22 h et 8 h.

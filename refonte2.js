@@ -158,6 +158,7 @@ function renderToday(){
   o.append(main,side);
 }
 today=renderToday;
+window.jugaTodayTasks=todayTasks;window.jugaTodayStore=todayStore;window.jugaThumb=thumb;
 
 /* ======================================================================
    2. EXPÉDITIONS · couleurs d'urgence

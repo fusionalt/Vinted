@@ -38,7 +38,10 @@ async function enable(){
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(key)});
   const j=sub.toJSON();
   const {error}=await sb.from('juga_push').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,appareil:device()},{onConflict:'endpoint'});
-  if(error)throw new Error(/juga_push/.test(error.message)?'Il manque la table dans Supabase : lance notifications.sql.':'Enregistrement impossible : '+error.message);
+  if(error){
+    await sub.unsubscribe().catch(()=>{});
+    throw new Error(/does not exist|schema cache/.test(error.message)?'Il manque la table dans Supabase : lance notifications.sql.':'Enregistrement refusé par Supabase : '+error.message);
+  }
 }
 async function disable(){
   const sub=await currentSub();if(!sub)return;
@@ -59,10 +62,11 @@ async function test(){
 window.jugaPushRow=function(){
   const box=document.createElement('div');box.className='push-row';
   const state=document.createElement('p');state.className='set-note';state.textContent='Vérification…';
+  const problem=document.createElement('p');problem.className='set-note push-error';problem.hidden=true;
   const actions=document.createElement('div');actions.className='row';
-  box.append(state,actions);
+  box.append(state,problem,actions);
   const button=(text,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='btn s'+(cls?' '+cls:'');b.textContent=text;
-    b.onclick=async()=>{const all=actions.querySelectorAll('button');all.forEach(x=>x.disabled=true);try{const msg=await fn();if(msg)toast(msg);}catch(e){toast(e.message||String(e));state.textContent=e.message||String(e);}finally{refresh();}};
+    b.onclick=async()=>{const all=actions.querySelectorAll('button');all.forEach(x=>x.disabled=true);problem.hidden=true;try{const msg=await fn();if(msg)toast(msg);}catch(e){const m=e.message||String(e);toast(m);problem.textContent='⚠ '+m;problem.hidden=false;}finally{refresh();}};
     actions.append(b);};
   async function refresh(){
     actions.replaceChildren();
@@ -73,7 +77,12 @@ window.jugaPushRow=function(){
     if(!uid){state.textContent=typeof GUEST!=='undefined'&&GUEST?'Pas disponible en mode invité : connecte-toi.':'Connecte-toi pour activer les rappels.';return;}
     const sub=await currentSub();
     if(Notification.permission==='denied'){state.textContent='Notifications bloquées pour Juga. Autorise-les dans les réglages du navigateur ou du téléphone.';return;}
-    if(sub){
+    let saved=true;
+    if(sub){const r=await sb.from('juga_push').select('endpoint').eq('endpoint',sub.endpoint);saved=!r.error&&r.data&&r.data.length>0;}
+    if(sub&&!saved){
+      state.textContent='Autorisé sur cet appareil, mais pas enregistré sur le serveur : les rappels n’arriveront pas.';
+      button('Réactiver','p',async()=>{await enable();return 'Rappels activés ✓';});
+    }else if(sub){
       state.textContent='Activé sur cet appareil ✓ Tu recevras un rappel quand un colis a dépassé la moitié du délai, puis s’il est en retard (pas entre 22 h et 8 h).';
       button('Envoyer un test','p',async()=>{await test();return 'Notification de test envoyée.';});
       button('Désactiver sur cet appareil','',async()=>{await disable();return 'Rappels désactivés sur cet appareil.';});

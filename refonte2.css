@@ -360,3 +360,4 @@ html[data-skin] .td-ring svg{width:100%;height:100%}
 @media (max-width:760px){html[data-skin] .pl-date small{display:none}}
 html[data-skin] .push-row{display:grid;gap:8px}
 html[data-skin] .push-row .set-note{margin:0}
+html[data-skin] .push-error{color:var(--bad);background:color-mix(in oklab,var(--bad) 10%,var(--s))}

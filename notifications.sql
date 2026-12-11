@@ -34,11 +34,14 @@ alter table public.juga_push_sent enable row level security;
 revoke all on public.juga_push, public.juga_push_sent from public, anon, authenticated;
 
 -- Chaque compte ne voit et ne modifie que ses propres appareils.
-grant select, insert, delete, update(p256dh, auth, appareil) on public.juga_push to authenticated;
+grant select, insert, update, delete on public.juga_push to authenticated;
 drop policy if exists push_account on public.juga_push;
 create policy push_account on public.juga_push to authenticated
 using (user_id = (select auth.uid())) with check (user_id = (select auth.uid()));
 -- juga_push_sent : aucune règle = seul le serveur (clé secrète) y accède.
+-- Le serveur (service_role) doit pouvoir lire et écrire ces tables, et lire le stock.
+grant select, insert, update, delete on public.juga_push, public.juga_push_sent to service_role;
+grant select on public.articles, public.reglages to service_role;
 
 notify pgrst, 'reload schema';
 commit;
