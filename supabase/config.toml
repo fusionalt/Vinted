@@ -1,0 +1,4 @@
+# La fonction est appelée par la tâche planifiée (avec CRON_SECRET) et par
+# Juga (avec la session de l'utilisateur, vérifiée dans la fonction).
+[functions.colis-rappel]
+verify_jwt = false

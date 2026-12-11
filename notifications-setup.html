@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Juga · Installer les rappels de colis</title>
+<style>
+  :root{color-scheme:light dark;--b:#2f6bff;--l:#d8dce5;--m:#6b7280;--s:#fff;--bg:#f4f6fa}
+  @media (prefers-color-scheme:dark){:root{--l:#2a303c;--m:#9aa3b5;--s:#151a22;--bg:#0d1015}}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg)}
+  main{max-width:760px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:26px;margin:0 0 4px}
+  .lead{color:var(--m);margin:0 0 22px}
+  section{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:18px;margin-bottom:14px}
+  h2{font-size:17px;margin:0 0 8px}
+  .warn{border-left:4px solid #e5484d}
+  button{font:600 14px system-ui;border:0;border-radius:10px;padding:10px 14px;background:var(--b);color:#fff;cursor:pointer}
+  button.s{background:transparent;color:var(--b);border:1px solid var(--l);padding:6px 10px;font-size:13px}
+  .key{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:8px;align-items:center;margin:8px 0}
+  .key b{font-size:13px}
+  code,textarea{font:12.5px ui-monospace,Menlo,Consolas,monospace}
+  .key code{background:var(--bg);border:1px solid var(--l);border-radius:8px;padding:7px 9px;overflow-wrap:anywhere}
+  textarea{width:100%;box-sizing:border-box;min-height:190px;background:var(--bg);color:inherit;border:1px solid var(--l);border-radius:8px;padding:10px}
+  ol{padding-left:20px;margin:6px 0}
+  li{margin:4px 0}
+  .m{color:var(--m);font-size:13px}
+  [hidden]{display:none!important}
+  @media (max-width:560px){.key{grid-template-columns:1fr auto}.key b{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Installer les rappels de colis</h1>
+  <p class="lead">Cette page fabrique les clés dont le serveur a besoin. Tout se passe dans ton navigateur : rien n’est envoyé nulle part.</p>
+
+  <section class="warn">
+    <h2>À faire une seule fois</h2>
+    <p>Si tu génères de nouvelles clés plus tard, chaque appareil devra réactiver les rappels dans Juga.
+    La <b>clé privée</b> et le <b>secret</b> ne doivent jamais être mis sur GitHub ni envoyés à quelqu’un.</p>
+    <button id="gen" type="button">Générer les clés</button>
+  </section>
+
+  <div id="out" hidden>
+    <section>
+      <h2>1. Les 4 secrets à créer dans Supabase</h2>
+      <p class="m">Supabase › Edge Functions › Secrets (ou Settings des Edge Functions). Un secret = un nom + une valeur.</p>
+      <div id="keys"></div>
+    </section>
+    <section>
+      <h2>2. La tâche qui vérifie les colis toutes les 15 minutes</h2>
+      <p class="m">À coller dans Supabase › SQL Editor, <b>après</b> avoir créé la fonction <code>colis-rappel</code>. Ce texte contient le secret : ne le garde pas dans un fichier.</p>
+      <textarea id="cron" readonly></textarea>
+      <p><button class="s" type="button" data-copy="cron">Copier le SQL</button></p>
+    </section>
+  </div>
+</main>
+<script>
+const PROJECT='https://wcctvhxevsdrvntevmwb.supabase.co';
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb=t=>Uint8Array.from(atob(t.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((t.length+3)%4)),c=>c.charCodeAt(0));
+async function copy(text,btn){try{await navigator.clipboard.writeText(text);btn.textContent='Copié ✓';setTimeout(()=>btn.textContent='Copier',1500);}catch{alert('Copie impossible : sélectionne le texte à la main.');}}
+document.getElementById('gen').onclick=async()=>{
+  if(!document.getElementById('out').hidden&&!confirm('Générer de nouvelles clés ? Les anciennes ne marcheront plus.'))return;
+  const pair=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);
+  const jwk=await crypto.subtle.exportKey('jwk',pair.privateKey);
+  const pub=new Uint8Array(65);pub[0]=4;pub.set(unb(jwk.x),1);pub.set(unb(jwk.y),33);
+  const secret=b64u(crypto.getRandomValues(new Uint8Array(32)));
+  const site=location.protocol==='https:'?location.origin:'https://ton-pseudo.github.io';
+  const rows=[['VAPID_PUBLIC_KEY',b64u(pub)],['VAPID_PRIVATE_KEY',jwk.d],['VAPID_SUBJECT',site],['CRON_SECRET',secret]];
+  const box=document.getElementById('keys');box.replaceChildren();
+  for(const [name,value] of rows){
+    const r=document.createElement('div');r.className='key';
+    const b=document.createElement('b');b.textContent=name;
+    const c=document.createElement('code');c.textContent=value;
+    const btn=document.createElement('button');btn.type='button';btn.className='s';btn.textContent='Copier';btn.onclick=()=>copy(value,btn);
+    r.append(b,c,btn);box.append(r);
+  }
+  document.getElementById('cron').value=
+`-- JUGA · vérifie les colis toutes les 15 minutes (on peut relancer ce script sans risque)
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+select cron.unschedule(jobid) from cron.job where jobname = 'juga-colis-rappel';
+select cron.schedule(
+  'juga-colis-rappel',
+  '*/15 * * * *',
+  $$ select net.http_post(
+       url := '${PROJECT}/functions/v1/colis-rappel',
+       headers := jsonb_build_object('Content-Type','application/json','x-cron-secret','${secret}'),
+       body := '{}'::jsonb,
+       timeout_milliseconds := 20000
+     ) $$
+);`;
+  document.querySelector('[data-copy=cron]').onclick=e=>copy(document.getElementById('cron').value,e.target);
+  document.getElementById('out').hidden=false;
+  document.getElementById('gen').textContent='Générer de nouvelles clés';
+};
+</script>
+</body>
+</html>

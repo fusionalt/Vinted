@@ -60,6 +60,13 @@
 - Message de négociation prêt à copier.
 - « Ajouter au panier de chine » : les articles repérés sont classés du plus rentable au moins rentable, dans la limite de ton budget. C'est la même liste que le Comparateur, donc elle est synchronisée entre ton téléphone et ton ordi.
 
+## Version 6 : rappels de colis même quand Juga est fermé
+
+- Un serveur Supabase vérifie les colis toutes les 15 minutes et envoie une notification sur les téléphones et ordis activés : à la moitié du délai, puis en cas de retard. Pas de notification entre 22 h et 8 h.
+- Un clic sur la notification ouvre Juga sur Expéditions.
+- À activer dans Réglages › Ventes et colis, appareil par appareil, avec un bouton « Envoyer un test ».
+- **Il faut l'installer une fois dans Supabase** : suis `NOTIFICATIONS.md` (environ 15 minutes).
+
 ## Version 5 : les autres onglets
 
 **Aujourd'hui (checklist du jour)**
@@ -96,8 +103,7 @@
 
 ## Limites à connaître
 
-- **Rappels de colis** : la notification ne s'affiche que quand Juga est ouvert. Sur iPhone, il faut d'abord ajouter Juga à l'écran d'accueil.
-  Pour recevoir un rappel quand l'app est fermée, il faudrait un serveur (Supabase Edge Function + Web Push). Ce n'est pas encore fait.
+- **Rappels de colis** : depuis la version 6, ils marchent aussi Juga fermé, une fois le serveur installé (voir NOTIFICATIONS.md). Sur iPhone, il faut ajouter Juga à l'écran d'accueil et avoir iOS 16.4 ou plus.
 - **Détourage** : il marche bien sur un fond uni (mur, drap, sol clair). Sur un fond chargé ou de la même couleur que le vêtement, il faut corriger à la baguette ou au pinceau.
 - **Verdict et prix conseillés** : ils se basent sur VOS ventes des 12 derniers mois. Avec moins de 5 ventes du même article, Juga affiche « à confirmer » : prends-le comme un repère, pas comme une certitude.
 - **Glisser-déposer (Colonnes)** : il marche à la souris. Sur iPhone et iPad, utilise le bouton « ⋯ » de la carte.

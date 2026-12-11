@@ -201,7 +201,8 @@
       nb.textContent=perm==='granted'?'Notifications activées ✓':perm==='denied'?'Bloquées dans le navigateur':perm==='unsupported'?'Non disponible ici':'Activer les notifications';
       nb.disabled=perm!=='default';
       nb.onclick=async()=>{try{await Notification.requestPermission();}catch{}renderSettings();};
-      panel.append(row('Rappels de colis','Une notification quand un colis dépasse le délai, tant que Juga est ouvert. Sur iPhone et iPad : ajoute d’abord Juga à l’écran d’accueil.',nb));
+      panel.append(row('Rappels quand Juga est ouvert','Une notification quand un colis dépasse le délai, tant que Juga est ouvert. Sur iPhone et iPad : ajoute d’abord Juga à l’écran d’accueil.',nb));
+      if(typeof jugaPushRow==='function')panel.append(row('Rappels même quand Juga est fermé','Le serveur vérifie les colis toutes les 15 minutes et prévient chaque appareil activé.',jugaPushRow(),true));
       const note=document.createElement('p');note.className='set-note';
       note.textContent='Ces règles sont partagées entre Gatien et Jules (enregistrées avec le budget du compte).';
       panel.append(note);

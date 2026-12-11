@@ -1,6 +1,6 @@
 const prefix = 'fusiona-' + self.registration.scope + '-';
-const cacheName = prefix + 'juga-5';
-const files = ['./', 'index.html', 'style.css?v=juga-5', 'dashboard.css?v=juga-5', 'app.js?v=juga-5', 'equipe.js?v=juga-5', 'analytics.js?v=juga-5', 'studio.js?v=juga-5', 'design.css?v=juga-5', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=juga-5','search.js?v=juga-5','planning.js?v=juga-5','workspace.css?v=juga-5','menus.js?v=juga-5','messagerie.sql','chat.js?v=juga-5','revenue.js?v=juga-5','jugia.js?v=juga-5','manifest.json','theme.css?v=juga-5','colis.js?v=juga-5','filtres.js?v=juga-5','refonte.js?v=juga-5','refonte.css?v=juga-5','refonte2.js?v=juga-5','refonte2.css?v=juga-5','reglages.js?v=juga-5','assets/juga-wordmark.png','assets/favicon-32.png','assets/favicon-64.png','assets/apple-touch-icon.png','assets/icon-192.png','assets/icon-512.png'];
+const cacheName = prefix + 'juga-6';
+const files = ['./', 'index.html', 'style.css?v=juga-6', 'dashboard.css?v=juga-6', 'app.js?v=juga-6', 'equipe.js?v=juga-6', 'analytics.js?v=juga-6', 'studio.js?v=juga-6', 'design.css?v=juga-6', 'studio-oak.webp', 'studio-carpet.webp', 'counters.js?v=juga-6','search.js?v=juga-6','planning.js?v=juga-6','workspace.css?v=juga-6','menus.js?v=juga-6','messagerie.sql','chat.js?v=juga-6','revenue.js?v=juga-6','jugia.js?v=juga-6','manifest.json','theme.css?v=juga-6','colis.js?v=juga-6','filtres.js?v=juga-6','refonte.js?v=juga-6','refonte.css?v=juga-6','refonte2.js?v=juga-6','refonte2.css?v=juga-6','push.js?v=juga-6','reglages.js?v=juga-6','assets/juga-wordmark.png','assets/favicon-32.png','assets/favicon-64.png','assets/apple-touch-icon.png','assets/icon-192.png','assets/icon-512.png'];
 const shell = new Set(files.map(file => new URL(file, self.registration.scope).href));
 
 self.addEventListener('install', event => {
@@ -35,5 +35,30 @@ self.addEventListener('fetch', event => {
       if (saved) return saved;
       throw error;
     }
+  })());
+});
+
+/* Rappels de colis envoyés par le serveur (fonction Supabase colis-rappel) */
+self.addEventListener('push', event => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; } catch (error) { data = { body: event.data ? event.data.text() : '' }; }
+  event.waitUntil(self.registration.showNotification(data.title || 'Juga', {
+    body: data.body || '', icon: 'assets/icon-192.png', tag: data.tag || 'juga', renotify: true,
+    data: { url: data.url || './#colis' }
+  }));
+});
+self.addEventListener('notificationclick', event => {
+  event.notification.close();
+  const target = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
+  event.waitUntil((async () => {
+    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const client of windows) {
+      if (client.url.startsWith(self.registration.scope)) {
+        await client.focus();
+        client.postMessage({ juga: 'go', page: 'colis' });
+        return;
+      }
+    }
+    await self.clients.openWindow(target);
   })());
 });
