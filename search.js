@@ -33,7 +33,7 @@
     const articles=workspaceStock().map(item=>({label:nm(item),meta:[item.marque,item.taille,item.cat,item.statut].filter(Boolean).join(' · '),run:()=>edit(item.id)}));
     if(query)group('Articles',articles);
     group('Pages',pages);
-    group('Espaces',['','Gatien','Jules'].map(member=>({label:member||'En commun',run:()=>selectWorkspace(member)})));
+    group('Espaces',['',...workspaceNames].map(member=>({label:member||'En commun',run:()=>selectWorkspace(member)})));
     if(query){
       const section=document.createElement('div');section.setAttribute('role','group');section.setAttribute('aria-label','Recherches externes');
       section.append(teamNode('h3','Recherches externes'));results.append(section);

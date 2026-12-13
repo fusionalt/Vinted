@@ -1,4 +1,41 @@
-# Juga v3 : nouveautés
+# Juga : nouveautés
+
+## Version 9
+
+Installation : suis `INSTALLER-V9.md` (site, base, deux fonctions Supabase).
+
+**Synchronisé entre téléphone et ordi**
+- L'objectif du mois est enregistré avec le budget du compte. L'ancien objectif de l'appareil est repris automatiquement.
+- Les cases cochées de « Aujourd'hui » sont partagées entre les appareils.
+
+**Équipe**
+- Chaque compte Juga est l'espace d'une équipe : ses données ne sont visibles que par elle.
+- Un nouveau compte demande les prénoms des deux membres au premier lancement.
+- Réglages › Équipe : renommer les membres (articles, tâches, apports et dépenses suivent ; les anciens messages gardent l'ancien prénom).
+- Ventes « En commun » : réparties entre les deux membres dans les stats par personne (50/50 par défaut, réglable). Les cartes affichent aussi le bénéfice.
+- Tâches : vrai état « En cours ». Colonnes À faire, En cours, Fait, avec les boutons Commencer, Pause, Terminer.
+
+**Ventes**
+- Baisse automatique des prix (Réglages › Ventes et colis) : après X jours en vente, −Y %, jamais sous le coût d'achat et les frais. Chaque baisse apparaît dans Aujourd'hui › « Prix à changer sur Vinted », car Juga ne peut pas modifier Vinted.
+- Jugia rédige l'annonce : bouton « ✧ Rédiger avec Jugia » à l'étape Annonce du nouvel article.
+- Bilans par notification à 21 h : du jour, de la semaine (le dimanche) et du mois (le dernier jour). Chacun peut être coupé dans les réglages.
+
+**Rangement**
+- Étiquettes QR (Mon stock › « Étiquettes de rangement ») : une étiquette par sac ou bac, à imprimer. Scannée avec l'appareil photo du téléphone, elle ouvre la liste de ce qu'il contient.
+
+**Administratif**
+- Récap annuel : ventes, chiffre d'affaires, coût, bénéfice, détail par mois, marques ; impression en PDF et export CSV.
+- Alerte DAC7 sur le tableau de bord à l'approche de 30 ventes ou 2 000 € dans l'année (par compte Vinted, réglable).
+
+**Page vitrine**
+- `vitrine.html` : page de présentation de Juga, avec un bouton qui ouvre directement la création de compte.
+
+**Limites à connaître**
+- Les étiquettes QR ont besoin d'internet la première fois (le générateur de QR codes se télécharge).
+- Le renommage de l'équipe et les tâches « En cours » demandent d'avoir lancé `juga-v9.sql`.
+- Les bilans ne partent que vers les appareils où les rappels de colis sont activés.
+
+## Version 3
 
 ## Ce qui change
 

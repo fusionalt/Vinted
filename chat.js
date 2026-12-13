@@ -116,7 +116,7 @@ $('chat-older').onclick=async()=>{
 };
 $('chat-authors').onclick=e=>{
   const name=e.target.closest('button')?.dataset.name;
-  if(!uid||chatSending||!['Gatien','Jules'].includes(name))return;
+  if(!uid||chatSending||!workspaceNames.includes(name))return;
   chatAuthor=name;localStorage.setItem('juga-chat-author:'+uid,name);chatRetry=null;
   $('chat-typing').textContent='';chatDraw();if(!chatText.disabled)chatText.focus();
 };

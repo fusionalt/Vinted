@@ -133,7 +133,7 @@
   document.body.append(dlg);
   dlg.querySelector('.set-head .ic').onclick=()=>dlg.close();
   let tab='look';
-  const TABS=[['look','Apparence'],['rules','Ventes et colis'],['app','Application']];
+  const TABS=[['look','Apparence'],['rules','Ventes et colis'],['team','Équipe'],['app','Application']];
   const tabs=dlg.querySelector('.set-tabs'),panel=dlg.querySelector('.set-panel');
   for(const [id,label] of TABS){
     const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.tab=id;b.textContent=label;
@@ -204,7 +204,7 @@
       panel.append(row('Rappels quand Juga est ouvert','Une notification quand un colis dépasse le délai, tant que Juga est ouvert. Sur iPhone et iPad : ajoute d’abord Juga à l’écran d’accueil.',nb));
       if(typeof jugaPushRow==='function')panel.append(row('Rappels même quand Juga est fermé','Le serveur vérifie les colis toutes les 15 minutes et prévient chaque appareil activé.',jugaPushRow(),true));
       const note=document.createElement('p');note.className='set-note';
-      note.textContent='Ces règles sont partagées entre Gatien et Jules (enregistrées avec le budget du compte).';
+      note.textContent='Ces règles sont partagées entre '+workspaceNames.join(' et ')+' (enregistrées avec le budget du compte).';
       panel.append(note);
     }
     if(tab==='app'){
@@ -218,6 +218,8 @@
       install.textContent='Installer Juga comme une app : sur iPhone/iPad, bouton Partager → « Sur l’écran d’accueil ». Sur ordinateur, icône d’installation dans la barre d’adresse.';
       panel.append(row('Application','',install,true));
     }
+    /* v9 : réglages ajoutés par juga9.js (équipe, baisse automatique, bilans…) */
+    if(typeof window.jugaSettingsTab==='function')window.jugaSettingsTab(tab,panel,{row,seg,numField,toggle,render:renderSettings});
   }
   openBtn.onclick=()=>{dlg.showModal();renderSettings();};
   window.openSettings=t=>{if(t)tab=t;openBtn.click();};

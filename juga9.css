@@ -1,0 +1,62 @@
+/* JUGA · Version 9 : fenêtres et blocs ajoutés par juga9.js */
+.j9-dlg{border:1px solid var(--l,#ddd);border-radius:16px;padding:0;width:min(560px,94vw);max-height:88vh;background:var(--s,#fff);color:var(--t,#111);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.j9-dlg::backdrop{background:rgba(0,0,0,.45)}
+.j9-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px 8px}
+.j9-head h2{margin:0;font-size:18px}
+.j9-x{background:none;border:0;color:inherit;font-size:24px;line-height:1;cursor:pointer;padding:4px 8px;border-radius:8px}
+.j9-x:hover{background:var(--s2,rgba(0,0,0,.06))}
+.j9-body{padding:4px 18px 18px;overflow:auto;max-height:calc(88vh - 60px);display:flex;flex-direction:column;gap:12px}
+.j9-body p{margin:0}
+.j9-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.j9-row input,.j9-row select,.j9-form input,.j9-names input{flex:1;min-width:140px;padding:9px 11px;border-radius:10px;border:1px solid var(--l,#ccc);background:var(--bg,#fff);color:inherit;font:inherit}
+.j9-form{display:flex;flex-direction:column;gap:10px}
+.j9-form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:13px}
+.j9-err{color:var(--bad,#d33);font-size:13px;min-height:1em}
+.j9-names{display:flex;flex-wrap:wrap;gap:8px}
+.j9-sub{margin:6px 0 0;font-size:14px;color:var(--m,#666)}
+/* Emplacements */
+.j9-places{display:flex;flex-direction:column;gap:6px}
+.j9-place{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1px solid var(--l,#ddd);border-radius:10px;cursor:pointer}
+.j9-place b{flex:1}.j9-place small{color:var(--m,#666)}
+.j9-items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.j9-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:1px solid var(--l,#ddd);border-radius:10px;padding:8px;color:inherit;cursor:pointer;font:inherit}
+.j9-item:hover{border-color:var(--acc,#2f6bff)}
+.j9-thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;background:var(--s2,#eee);flex:none}
+.j9-item-t{display:flex;flex-direction:column}.j9-item-t small{color:var(--m,#666)}
+/* Récap annuel */
+.j9-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.j9-kpis div{border:1px solid var(--l,#ddd);border-radius:10px;padding:8px 10px}
+.j9-kpis small{display:block;color:var(--m,#666);font-size:12px}.j9-kpis b{font-size:17px}
+.j9-table{width:100%;border-collapse:collapse;font-size:13px}
+.j9-table th,.j9-table td{padding:5px 6px;border-bottom:1px solid var(--l,#eee);text-align:right}
+.j9-table th:first-child,.j9-table td:first-child{text-align:left;text-transform:capitalize}
+.j9-brands{margin:0;padding-left:18px}
+.j9-dac7-line p{font-size:13px;color:var(--m,#666)}.j9-dac7-line p.warn{color:var(--warn,#d98a00);font-weight:600}
+/* Alerte DAC7 sur le tableau de bord */
+.j9-dac7{border-left:4px solid var(--warn,#f59e0b);margin-bottom:14px;display:flex;flex-direction:column;gap:4px}
+.j9-dac7.bad{border-left-color:var(--bad,#ef4444)}
+.j9-dac7 p{margin:0}.j9-dac7 small{color:var(--m,#666)}
+.j9-dac7 .dl-link{align-self:flex-start}
+.j9-tools{margin-top:12px}
+.j9-labels-btn{margin-top:10px}
+.j9-ad{margin-left:8px}
+
+/* Impression (étiquettes QR, récap annuel) */
+#j9-print{display:none}
+@media print{
+  body.j9-printing>*:not(#j9-print){display:none!important}
+  body.j9-printing{background:#fff!important;color:#111!important}
+  body.j9-printing #j9-print{display:block;font-family:Inter,system-ui,sans-serif;color:#111}
+  @page{size:A4;margin:10mm}
+  .j9-labs{display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}
+  .j9-labs .lab{display:flex;align-items:center;gap:4mm;border:1px dashed #999;border-radius:3mm;padding:4mm;break-inside:avoid}
+  .j9-labs svg{width:34mm;height:34mm;flex:none}
+  .j9-labs b{display:block;font-size:20pt;line-height:1.1;color:#1d3a8a}
+  .j9-labs small{display:block;margin-top:2mm;font-size:8pt;color:#555}
+  .j9-rec h1{color:#1d3a8a;margin:0}.j9-rec p{color:#555}
+  .j9-rec .k{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}
+  .j9-rec .k div{border:1px solid #ddd;border-radius:8px;padding:8px}.j9-rec .k small{display:block;color:#666;font-size:11px}
+  .j9-rec table{width:100%;border-collapse:collapse;font-size:12px}
+  .j9-rec td,.j9-rec th{border-bottom:1px solid #eee;padding:4px;text-align:right}
+  .j9-rec td:first-child,.j9-rec th:first-child{text-align:left;text-transform:capitalize}
+}

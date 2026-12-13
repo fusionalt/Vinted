@@ -35,10 +35,22 @@ function ring(done,total,size=76){
    1. AUJOURD'HUI · checklist du jour
    ====================================================================== */
 function todayStore(){
-  const key='juga-today:'+(teamMember||'commun'),date=isoDay(new Date());
+  /* v9 : les cases cochées sont aussi enregistrées avec le budget, donc partagées entre téléphone et ordi */
+  const ws=teamMember||'commun',key='juga-today:'+ws,bk='today_'+ws,date=isoDay(new Date());
   let s;try{s=JSON.parse(localStorage.getItem(key));}catch(e){s=null;}
   if(!s||s.date!==date)s={date,seen:{},checked:[]};
-  return {s,save:()=>{try{localStorage.setItem(key,JSON.stringify(s));}catch(e){}}};
+  const synced=!!(uid&&BLOADED),remote=synced?BUD[bk]:null;
+  if(remote&&remote.date===date){
+    for(const [k,v] of Object.entries(remote.seen||{}))if(!s.seen[k])s.seen[k]={...v,sub:''};
+    s.checked=[...new Set(remote.checked||[])];
+  }
+  return {s,save:()=>{
+    try{localStorage.setItem(key,JSON.stringify(s));}catch(e){}
+    if(!synced)return;
+    const seen={};for(const [k,v] of Object.entries(s.seen))seen[k]={label:v.label,sec:v.sec};
+    const next={date:s.date,seen,checked:s.checked.slice().sort()};
+    if(JSON.stringify(next)!==JSON.stringify(BUD[bk]||null)){BUD[bk]=next;bsave();}
+  }};
 }
 function todayTasks(){
   const d=workspaceStock(),now=Date.now(),age=a=>Math.floor((now-a.ajout)/DAY),out=[];
@@ -48,21 +60,24 @@ function todayTasks(){
   }
   d.filter(a=>a.statut==='Réservé'&&a.reserve&&now-a.reserve>3*DAY)
     .forEach(a=>out.push({sec:'resa',key:'resa:'+a.id,a,sub:'Réservé depuis '+Math.floor((now-a.reserve)/DAY)+' j',auto:true,act:'Remettre en vente',fn:()=>{res(a.id);today();}}));
-  d.filter(a=>a.statut==='En vente'&&age(a)>=DORM).sort((x,y)=>x.ajout-y.ajout).forEach(a=>{
+  d.filter(a=>a.statut==='En vente'&&age(a)>=DORM&&!a.majVinted&&!(a.baisseAuto&&now-a.baisseAuto<DORM*DAY)).sort((x,y)=>x.ajout-y.ajout).forEach(a=>{
     const np=Math.min(a.prix,Math.max(Math.round(a.prix*(1-DROP/100)),Math.ceil(cout(a))));
     if(np>=a.prix)out.push({sec:'prix',key:'prix:'+a.id,a,sub:age(a)+' j en vente · '+eur(a.prix)+' (déjà au prix plancher)',act:'Examiner',fn:()=>edit(a.id)});
     else out.push({sec:'prix',key:'prix:'+a.id,a,sub:age(a)+' j en vente · '+eur(a.prix)+' → '+eur(np),auto:true,act:'Baisser',fn:()=>{
       const D=Store.all(),x=D.find(y=>y.id===a.id);if(!x)return;x.prix=np;Store.set(D);toast('Prix baissé à '+eur(np));today();
     }});
   });
+  d.filter(a=>a.statut!=='Vendu'&&a.majVinted).forEach(a=>out.push({sec:'vinted',key:'vinted:'+a.id+':'+a.prix,a,sub:'Nouveau prix : '+eur(a.prix)+(a.majVinted.avant?' (avant '+eur(a.majVinted.avant)+')':''),auto:true,act:'C’est fait sur Vinted',fn:()=>{
+    const D=Store.all(),x=D.find(y=>y.id===a.id);if(!x)return;delete x.majVinted;Store.set(D);toast('Noté ✓');today();
+  }}));
   d.filter(a=>a.statut!=='Vendu'&&!(a.photos&&a.photos.length))
     .forEach(a=>out.push({sec:'photos',key:'photos:'+a.id,a,sub:'Aucune photo',act:'Ajouter',fn:()=>edit(a.id)}));
   d.filter(a=>a.statut==='En stock')
     .forEach(a=>out.push({sec:'vente',key:'vente:'+a.id,a,sub:a.location||'En stock, pas encore en ligne',act:'Préparer la fiche',fn:()=>edit(a.id)}));
   return out;
 }
-const TODAY_SECS=[['colis','Colis à expédier','📦'],['resa','Réservations à relancer','⏳'],['prix','Prix à baisser','↘'],['photos','Photos à préparer','📷'],['vente','À mettre en vente','🏷']];
-const TODAY_PILL={colis:['colis à expédier','colis à expédier'],resa:['réservation à relancer','réservations à relancer'],prix:['prix à baisser','prix à baisser'],photos:['article sans photo','articles sans photo'],vente:['article à mettre en vente','articles à mettre en vente']};
+const TODAY_SECS=[['colis','Colis à expédier','📦'],['vinted','Prix à changer sur Vinted','🔁'],['resa','Réservations à relancer','⏳'],['prix','Prix à baisser','↘'],['photos','Photos à préparer','📷'],['vente','À mettre en vente','🏷']];
+const TODAY_PILL={colis:['colis à expédier','colis à expédier'],vinted:['prix à changer sur Vinted','prix à changer sur Vinted'],resa:['réservation à relancer','réservations à relancer'],prix:['prix à baisser','prix à baisser'],photos:['article sans photo','articles sans photo'],vente:['article à mettre en vente','articles à mettre en vente']};
 const todayOpen=new Set();
 function renderToday(){
   const o=$('t-out');if(!o)return;
@@ -142,7 +157,7 @@ function renderToday(){
 
   /* Ce mois-ci */
   const nw=new Date(),V=workspaceStock().filter(a=>a.statut==='Vendu'&&a.vente&&new Date(a.vente).getMonth()===nw.getMonth()&&new Date(a.vente).getFullYear()===nw.getFullYear());
-  const benef=V.reduce((t,a)=>t+a.vendu-cout(a),0),ob=+localStorage.getItem(budgetKey('fusiona-obj'))||0;
+  const benef=V.reduce((t,a)=>t+a.vendu-cout(a),0),ob=goalGet();
   const left=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate()-nw.getDate();
   const m=el('section','card td-month');
   m.append(el('h2','','Ce mois-ci'));
@@ -315,7 +330,7 @@ function articleCard(a,small){
   c.append(i,btn('Ouvrir','btn s p',()=>edit(a.id)));
   return c;
 }
-function avatar(name){const s=el('span','cx-av cx-av-'+(name==='Jules'?'j':name==='Gatien'?'g':'x'),(name||'?').charAt(0));s.setAttribute('aria-hidden','true');return s;}
+function avatar(name){const s=el('span','cx-av cx-av-'+(name===teamMembers[1]?'j':name===teamMembers[0]?'g':'x'),(name||'?').charAt(0));s.setAttribute('aria-hidden','true');return s;}
 function chatSide(rows){
   let side=$('cx-side');
   if(!side){
@@ -368,7 +383,7 @@ function chatExtras(){
     }
   }
   q.oninput=fill;
-  function openPicker(){if($('chat-text').disabled){toast('Choisis d’abord qui écrit (Gatien ou Jules).');return;}q.value='';fill();dlg.showModal();q.focus();}
+  function openPicker(){if($('chat-text').disabled){toast('Choisis d’abord qui écrit ('+teamMembers.join(' ou ')+').');return;}q.value='';fill();dlg.showModal();q.focus();}
 }
 if(typeof chatDraw==='function'){
   chatDraw=function(bottom=false){
@@ -502,7 +517,7 @@ if(typeof renderPlanning==='function'){
     if(!teamMember){
       f.append(el('h2','','Qui'));
       const who=el('div','pf-who');
-      for(const m of ['Tous','Gatien','Jules','En commun']){
+      for(const m of ['Tous',...teamMembers,'En commun']){
         const b=btn(m,'chip',()=>{PF.member=m;planState.signature='';renderPlanning();});
         b.classList.toggle('on',PF.member===m);b.setAttribute('aria-pressed',String(PF.member===m));who.append(b);
       }
@@ -559,37 +574,43 @@ if(typeof teamRender==='function'){
     let duo=$('tm-duo');
     if(!duo){duo=el('section','tm-duo');duo.id='tm-duo';$('team-profiles').after(duo);}
     duo.replaceChildren();
-    const stats=names.map(n=>{
+    /* v9 : les ventes « En commun » sont réparties selon la part réglée (50/50 par défaut) */
+    const commun=Store.all().filter(a=>!a.member&&a.statut==='Vendu'),share=communShare();
+    const stats=names.map((n,i)=>{
       const tasks=teamRows.filter(r=>r.kind==='task'&&r.member===n);
-      const sold=Store.all().filter(a=>a.member===n&&a.statut==='Vendu');
-      return {n,done:tasks.filter(r=>r.done).length,open:tasks.filter(r=>!r.done).length,sales:sold.length,ca:sold.reduce((t,a)=>t+(+a.vendu||0),0),ap:memberApports(n)};
+      const sold=Store.all().filter(a=>a.member===n&&a.statut==='Vendu'),part=i?1-share:share;
+      const ca=sold.reduce((t,a)=>t+(+a.vendu||0),0)+part*commun.reduce((t,a)=>t+(+a.vendu||0),0);
+      const benef=sold.reduce((t,a)=>t+(+a.vendu||0)-cout(a),0)+part*commun.reduce((t,a)=>t+(+a.vendu||0)-cout(a),0);
+      return {n,i,part,done:tasks.filter(r=>r.done).length,open:tasks.filter(r=>!r.done).length,sales:sold.length,communSales:commun.length,ca,benef,ap:memberApports(n)};
     });
     const totalAp=stats.reduce((t,s)=>t+s.ap,0);
     const bal=el('div','card tm-balance');
     bal.append(el('h2','','Équilibre des apports'));
     const bar=el('div','tm-bar');
-    for(const s of stats){const i=el('i','tm-'+s.n.toLowerCase());i.style.flexGrow=String(totalAp?s.ap:1);i.title=s.n+' · '+eur(s.ap);bar.append(i);}
+    for(const s of stats){const i=el('i','tm-'+(s.i?'jules':'gatien'));i.style.flexGrow=String(totalAp?s.ap:1);i.title=s.n+' · '+eur(s.ap);bar.append(i);}
     const leg=el('div','tm-bar-leg');
-    for(const s of stats){const l=el('span','tm-'+s.n.toLowerCase());l.append(el('i'),el('b','',s.n),document.createTextNode(' '+eur(s.ap)+(totalAp?' · '+Math.round(s.ap/totalAp*100)+' %':'')));leg.append(l);}
+    for(const s of stats){const l=el('span','tm-'+(s.i?'jules':'gatien'));l.append(el('i'),el('b','',s.n),document.createTextNode(' '+eur(s.ap)+(totalAp?' · '+Math.round(s.ap/totalAp*100)+' %':'')));leg.append(l);}
     bal.append(bar,leg);
     if(totalAp&&stats.length===2){
       const diff=Math.abs(stats[0].ap-stats[1].ap),more=stats[0].ap>stats[1].ap?stats[0]:stats[1],less=more===stats[0]?stats[1]:stats[0];
       bal.append(el('p','note',diff<0.01?'Apports à égalité.':more.n+' a apporté '+eur(diff)+' de plus. Pour équilibrer, '+less.n+' devrait mettre '+eur(diff/2)+'.'));
-    }else bal.append(el('p','note','Aucun apport attribué à Gatien ou Jules pour l’instant.'));
+    }else bal.append(el('p','note','Aucun apport attribué à '+teamMembers.join(' ou ')+' pour l’instant.'));
     duo.append(bal);
     for(const s of stats){
-      const c=el('div','card tm-person tm-'+s.n.toLowerCase());
+      const c=el('div','card tm-person tm-'+(s.i?'jules':'gatien'));
       const h=el('div','tm-person-head');h.append(avatar(s.n),el('h2','',s.n),btn('Planning','btn s p',()=>{selectWorkspace(s.n);go('plan');}));c.append(h);
       const g=el('div','tm-kpis');
-      for(const [l,v] of [['Tâches faites',s.done+' / '+(s.done+s.open)],['Ventes',String(s.sales)],['CA ventes',eur(s.ca)],['Apports',eur(s.ap)]]){const k=el('div','');k.append(el('small','',l),el('b','',v));g.append(k);}
-      c.append(g);duo.append(c);
+      for(const [l,v] of [['Tâches faites',s.done+' / '+(s.done+s.open)],['Ventes',String(s.sales)+(s.communSales?' + '+s.communSales+' en commun':'')],['CA ventes',eur(s.ca)],['Bénéfice',eur(s.benef)],['Apports',eur(s.ap)]]){const k=el('div','');k.append(el('small','',l),el('b','',v));g.append(k);}
+      c.append(g);
+      if(s.communSales)c.append(el('p','note','Ventes en commun comptées à '+Math.round(s.part*100)+' % (Réglages › Équipe).'));
+      duo.append(c);
     }
     /* Kanban des tâches */
     const rows=teamRows.filter(r=>r.kind==='task'&&(!teamMember||r.member===teamMember));
     let kb=$('tm-kanban');
     if(!kb){kb=el('div','tm-kanban');kb.id='tm-kanban';$('team-tasks').before(kb);}
     kb.replaceChildren();
-    const cols=[['À attribuer',r=>!r.done&&!r.member,'todo'],['En cours',r=>!r.done&&!!r.member,'doing'],['Fait',r=>r.done,'done']];
+    const cols=[['À faire',r=>!r.done&&!r.en_cours,'todo'],['En cours',r=>!r.done&&!!r.en_cours,'doing'],['Fait',r=>r.done,'done']];
     for(const [title,test,cls] of cols){
       const list=rows.filter(test),col=el('section','tm-col tm-'+cls);
       const h=el('h3','');h.append(document.createTextNode(title),el('span','tm-count',String(list.length)));col.append(h);
@@ -605,13 +626,14 @@ if(typeof teamRender==='function'){
         const acts=el('div','tm-acts');
         const busy=!teamReady||teamBusy.has(r.id);
         const add=(t,fn,cls2='btn s p')=>{const b=btn(t,cls2,fn);b.disabled=busy;acts.append(b);};
-        if(cls==='todo')for(const m of teamMembers)add('→ '+m,()=>teamWrite('update',r,{member:m}));
-        if(cls==='doing'){add('✓ Terminer',()=>teamWrite('update',r,{done:true}),'btn s');add('Libérer',()=>teamWrite('update',r,{member:''}));}
+        if(cls==='todo'&&!r.member)for(const m of teamMembers)add('→ '+m,()=>teamWrite('update',r,{member:m}));
+        if(cls==='todo'&&r.member){add('▶ Commencer',()=>teamWrite('update',r,{en_cours:true}),'btn s');add('Libérer',()=>teamWrite('update',r,{member:''}));}
+        if(cls==='doing'){add('✓ Terminer',()=>teamWrite('update',r,{done:true,en_cours:false}),'btn s');add('⏸ Pause',()=>teamWrite('update',r,{en_cours:false}));}
         if(cls==='done')add('Rouvrir',()=>teamWrite('update',r,{done:false}));
         card.append(acts);col.append(card);
       }
       if(list.length>shown.length)col.append(el('p','note','+ '+(list.length-shown.length)+' plus anciennes'));
-      if(!list.length)col.append(el('p','tm-empty',cls==='todo'?'Rien à attribuer':cls==='doing'?'Personne n’a de tâche en cours':'Aucune tâche terminée'));
+      if(!list.length)col.append(el('p','tm-empty',cls==='todo'?'Rien à faire':cls==='doing'?'Personne n’a de tâche en cours':'Aucune tâche terminée'));
       kb.append(col);
     }
   };

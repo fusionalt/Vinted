@@ -9,6 +9,11 @@ function inWorkspace(row){return !teamMember || row.member===teamMember;}
 function workspaceStock(){return Store.all().filter(inWorkspace);}
 function budgetKey(key){return teamMember ? key+'_'+teamMember : key;}
 function budgetOption(key){return BUD[budgetKey(key)] ?? (key==='ventes'?true:0);}
+/* v9 : objectif du mois enregistré avec le budget (synchronisé entre appareils) */
+function budgetSafe(){try{return BUD;}catch(e){return null;}}
+function goalGet(){const b=budgetSafe(),k=budgetKey('objectif');if(b&&b[k]!=null&&b[k]!=='')return +b[k]||0;return +localStorage.getItem(budgetKey('fusiona-obj'))||0;}
+function goalSet(v){const n=Math.max(0,parseFloat(v)||0);try{localStorage.setItem(budgetKey('fusiona-obj'),n?String(n):'');}catch(e){}const b=budgetSafe();if(b){b[budgetKey('objectif')]=n;if(typeof bsave==='function')bsave();}}
+function communShare(){const b=budgetSafe(),v=Number(b&&b.partage_commun);return Number.isFinite(v)&&v>=0&&v<=100?v/100:.5;}
 function setArticleOwner(member){const field=$('article-member');field.value=teamMember || member || '';field.disabled=!!teamMember;}
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let forceMotion=localStorage.getItem('fusiona-anim')==='on';
@@ -138,6 +143,7 @@ function applyArticleStatus(item,status){
   if(item.statut==='Vendu') return;
   if(status==='Réservé' && item.statut!=='Réservé') item.reserve=Date.now();
   if(status!=='Réservé') item.reserve=null;
+  if(status==='En vente' && item.statut!=='En vente') item.enVente=Date.now();
   item.statut=status;
 }
 function save(){if(S.busy||!valid())return;S.busy=true;$('save').disabled=true;const d=Store.all(),v=read();let ok;if(S.edit){const i=d.findIndex(a=>a.id===S.edit);if(i<0){S.busy=false;$('save').disabled=false;toast('Cet article a été supprimé.');return;}applyArticleStatus(d[i],$('article-status').value);d[i]=Object.assign(d[i],v);ok=Store.set(d)}else{const item={id:uniqueArticleId(),vendu:null,ajout:Date.now(),vente:null,...v};applyArticleStatus(item,$('article-status').value);d.push(item);ok=Store.set(d)}
@@ -257,13 +263,13 @@ chips('f-st',['Tous','En stock','En vente','Réservé','Vendu'],()=>S.st,v=>{S.s
 const _stk=stock;stock=function(){_stk();const D=Store.all();document.querySelectorAll('#liste .it,#liste tbody tr').forEach(el=>{const e=el.querySelector('button[onclick^="edit("]');if(!e)return;const id=+e.getAttribute('onclick').match(/\d+/)[0],a=D.find(x=>x.id===id);if(!a)return;const add=(t,f)=>{const b=document.createElement('button');b.className='btn s p';b.textContent=t;b.onclick=f;e.parentNode.insertBefore(b,e)};if(a.statut!=='Vendu')add(a.statut==='Réservé'?'Dispo':'Réserver',()=>res(id));add('Dupliquer',()=>dup(id));const age=Math.floor((Date.now()-a.ajout)/864e5),bd=el.querySelector('.bg');if(a.statut==='En vente'&&age>=DORM&&bd){const z=document.createElement('span');z.className='bg';z.textContent='Dort '+age+' j';bd.after(z)}})};
 const _d2=dash;dash=function(){_d2();const d=workspaceStock(),V=d.filter(a=>a.statut==='Vendu'),grp=f=>{const m={};V.forEach(a=>{const k=f(a)||'Non précisé';m[k]=(m[k]||0)+a.vendu-cout(a)});return Object.entries(m).sort((x,y)=>y[1]-x[1]).slice(0,6).map(([k,b])=>[k,b,eur(b)])};
  hbars('c-marque',grp(a=>a.marque));hbars('c-src',grp(a=>a.source));overview(d);
- const o=+localStorage.getItem(budgetKey('fusiona-obj'))||0,nw=new Date(),mp=V.filter(a=>{const x=new Date(a.vente);return x.getMonth()===nw.getMonth()&&x.getFullYear()===nw.getFullYear()}).reduce((s,a)=>s+a.vendu-cout(a),0);$('obj').value=o||'';$('obj-b').style.width=o?Math.max(0,Math.min(100,mp/o*100))+'%':'0%';$('obj-t').textContent=o?eur(mp)+' sur '+eur(o)+' ('+Math.round(mp/o*100)+' %)':'Définis un objectif pour suivre ta progression';
+ const o=goalGet(),nw=new Date(),mp=V.filter(a=>{const x=new Date(a.vente);return x.getMonth()===nw.getMonth()&&x.getFullYear()===nw.getFullYear()}).reduce((s,a)=>s+a.vendu-cout(a),0);$('obj').value=o||'';$('obj-b').style.width=o?Math.max(0,Math.min(100,mp/o*100))+'%':'0%';$('obj-t').textContent=o?eur(mp)+' sur '+eur(o)+' ('+Math.round(mp/o*100)+' %)':'Définis un objectif pour suivre ta progression';
  const attainment=o>0?Math.round(mp/o*100):null;
  $('goal-percent').textContent=attainment===null?'—':attainment+' %';
  $('goal-link').style.setProperty('--attainment',Math.max(0,Math.min(100,attainment||0))+'%');
  const z=$('c-dorm'),L=d.filter(a=>a.statut==='En vente'&&(Date.now()-a.ajout)/864e5>=DORM).sort((a,b)=>a.ajout-b.ajout).slice(0,5);z.innerHTML=L.length?'':'<div class="vide">Aucun article ne dort depuis plus de '+DORM+' jours</div>';
  L.forEach(a=>{const np=Math.max(Math.round(a.prix*(1-DROP/100)),Math.ceil(cout(a))),r=document.createElement('div');r.className='hb';r.style.gridTemplateColumns='1fr auto auto';r.innerHTML='<span></span><span class="pr"></span><button class="btn s p">Baisser</button>';r.children[0].textContent=titre(a);r.children[1].textContent=Math.floor((Date.now()-a.ajout)/864e5)+' j · '+eur(a.prix)+' → '+eur(np);r.children[2].onclick=()=>{const D=Store.all();D.find(x=>x.id===a.id).prix=np;Store.set(D);toast('Prix baissé à '+eur(np));dash()};z.appendChild(r)})};
-$('obj').onchange=()=>{localStorage.setItem(budgetKey('fusiona-obj'),$('obj').value);dash()};
+$('obj').onchange=()=>{goalSet($('obj').value);dash()};
 const fab=document.createElement('button');fab.className='ic';fab.textContent='+';fab.title='Ajout rapide (touche N)';fab.setAttribute('aria-label','Nouvel article');fab.style.cssText='position:fixed;right:22px;bottom:22px;width:54px;height:54px;border-radius:50%;font-size:26px;background:var(--b);color:var(--bt);z-index:40;box-shadow:var(--sh)';fab.onclick=()=>{reset();go('new');setTimeout(()=>$('nom').focus(),300)};document.body.appendChild(fab);
 document.addEventListener('keydown',e=>{if(e.key==='n'&&!document.querySelector('dialog[open]')&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)&&!e.ctrlKey&&!e.metaKey)fab.click()});
 const cb=document.createElement('button');cb.className='btn s';cb.textContent='Exporter les ventes (CSV)';cb.onclick=()=>{const q=s=>'"'+String(s===null||s===undefined?'':s).replace(/"/g,'""')+'"',R=[['Article','Catégorie','Source','Achat','Frais','Prix de vente','Bénéfice','Date de vente']].concat(workspaceStock().filter(a=>a.statut==='Vendu').map(a=>[titre(a),a.cat,a.source||'',a.achat,a.frais||0,a.vendu,(a.vendu-cout(a)).toFixed(2),new Date(a.vente).toLocaleDateString('fr-FR')])),l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+R.map(r=>r.map(q).join(';')).join('\n')],{type:'text/csv'}));l.download='ventes-fusiona.csv';l.click()};document.querySelector('#p-stock .btn.s').after(cb);
@@ -409,7 +415,7 @@ function verdict(){
   }
 }
 function today(){const d=workspaceStock(),now=Date.now(),day=864e5,o=$('t-out');o.innerHTML='';
- const V=d.filter(a=>a.statut==='Vendu'),nw=new Date(),mp=V.filter(a=>{const x=new Date(a.vente);return x.getMonth()===nw.getMonth()&&x.getFullYear()===nw.getFullYear()}).reduce((s,a)=>s+a.vendu-cout(a),0),ob=+localStorage.getItem(budgetKey('fusiona-obj'))||0;
+ const V=d.filter(a=>a.statut==='Vendu'),nw=new Date(),mp=V.filter(a=>{const x=new Date(a.vente);return x.getMonth()===nw.getMonth()&&x.getFullYear()===nw.getFullYear()}).reduce((s,a)=>s+a.vendu-cout(a),0),ob=goalGet();
  const h=document.createElement('div');h.className='card';h.innerHTML=`<h2>${nw.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}</h2><div class='pr'>Bénéfice du mois : <b style='color:var(--t)'>${eur(mp)}</b>${ob?' sur '+eur(ob)+' d’objectif':''}</div>`;o.appendChild(h);
  const sec=(t,items)=>{if(!items.length)return 0;const c=document.createElement('div');c.className='card';c.innerHTML=`<h2>${t} <span class='pr'>· ${items.length}</span></h2>`;items.forEach(([a,txt,btn,fn])=>{const r=document.createElement('div');r.className='hb';r.style.gridTemplateColumns='1fr auto auto';r.innerHTML=`<span></span><span class='pr'></span><button class='btn s p'></button>`;r.children[0].textContent=titre(a);r.children[1].textContent=txt;r.children[2].textContent=btn;r.children[2].onclick=fn;c.appendChild(r)});o.appendChild(c);return 1};
  const age=a=>Math.floor((now-a.ajout)/day),dorm=d.filter(a=>a.statut==='En vente'&&age(a)>=DORM).sort((a,b)=>a.ajout-b.ajout).map(a=>{const np=Math.min(a.prix,Math.max(Math.round(a.prix*(1-DROP/100)),Math.ceil(cout(a))));if(np>=a.prix)return [a,age(a)+' j · '+eur(a.prix),'Examiner',()=>edit(a.id)];return[a,age(a)+' j · '+eur(a.prix)+' → '+eur(np),'Baisser',()=>{const D=Store.all();D.find(x=>x.id===a.id).prix=np;Store.set(D);toast('Prix baissé à '+eur(np));today()}]}),
@@ -461,7 +467,7 @@ addEventListener('beforeunload',e=>{if(GUEST&&MEM.length){e.preventDefault();e.r
 const newBud=()=>({events:[],viseur:[],apports:[],depenses:[],plafond:0,ventes:true});let BUD=newBud(),bq=null,BLOADED=false,bTry=false;S.bs='Envie';
 mk('budget',`<div id='b-out'></div>`);
 const nbb=document.createElement('button');nbb.id='n-budget';nbb.textContent='Budget';nbb.onclick=()=>go('budget');navEl.appendChild(nbb);
-const HERO={chat:['Messagerie','Conversation entre Gatien et Jules'],plan:['Planning','Organisez vos achats, vos photos et vos expéditions.'],watch:['Tableau','Compare tes prochains achats avant de les ajouter au stock.'],dash:['Tableau de bord','Ta performance en un coup d’œil'],today:['Aujourd’hui','Ce qui demande ton attention'],verdict:['Verdict d’achat','Faut-il acheter à ce prix ?'],new:['Nouvel article','Ajoute ton article et prépare l’annonce'],stock:['Mon stock','Tout ce que tu as en vente'],budget:['Budget','Ton porte-monnaie et tes dépenses']};
+const HERO={chat:['Messagerie','Conversation de l’équipe'],plan:['Planning','Organisez vos achats, vos photos et vos expéditions.'],watch:['Tableau','Compare tes prochains achats avant de les ajouter au stock.'],dash:['Tableau de bord','Ta performance en un coup d’œil'],today:['Aujourd’hui','Ce qui demande ton attention'],verdict:['Verdict d’achat','Faut-il acheter à ce prix ?'],new:['Nouvel article','Ajoute ton article et prépare l’annonce'],stock:['Mon stock','Tout ce que tu as en vente'],budget:['Budget','Ton porte-monnaie et tes dépenses']};
 document.querySelectorAll('.pg').forEach(s=>{const h=HERO[s.id.slice(2)];if(h){const d=document.createElement('div');d.className='hero';d.innerHTML=`<h1>${h[0]}</h1><p>${h[1]}</p>`;s.prepend(d)}});
 document.body.dataset.pg='dash';
 async function loadBud(){
@@ -486,7 +492,17 @@ const _g=guest;guest=function(){BUD=newBud();_g()};
 let budgetPending=0, budgetVersion=0, budgetBaseline=newBud(), budgetQueue=Promise.resolve();
 function mergeBudget(base,local,remote){
   const merged=Object.assign(newBud(),remote);
-  for(const key of ['plafond','ventes','plafond_Gatien','plafond_Jules','ventes_Gatien','ventes_Jules','regle_dorm','regle_baisse','regle_colis']) if(local[key]!==base[key]) merged[key]=local[key];
+  const LISTS=['apports','depenses','viseur','events'];
+  for(const key of new Set([...Object.keys(local),...Object.keys(base)])){
+    if(LISTS.includes(key)||JSON.stringify(local[key])===JSON.stringify(base[key]))continue;
+    const r=merged[key],l=local[key];
+    if(key.startsWith('today_')&&r&&l&&r.date===l.date){
+      /* checklist du jour : on garde les cases cochées ailleurs, sauf celles décochées ici */
+      const was=new Set((base[key]&&base[key].date===l.date?base[key].checked:[])||[]),mine=new Set(l.checked||[]);
+      const checked=new Set([...(r.checked||[]).filter(k=>mine.has(k)||!was.has(k)),...mine]);
+      merged[key]={date:l.date,seen:{...(r.seen||{}),...(l.seen||{})},checked:[...checked]};
+    }else merged[key]=l;
+  }
   for(const key of ['apports','depenses','viseur','events']){
     const before=new Map(base[key].map(x=>[x.id,x]));
     const after=new Map(local[key].map(x=>[x.id,x]));
@@ -550,8 +566,8 @@ function budget(){const o=$('b-out');if(uid&&!BLOADED){if(bTry){bTry=false;o.inn
  <div class='g3'><div class='card'><h3>Dépensé (reçu)</h3><div class='big' style='font-size:28px'>${eur(s.rec)}</div></div><div class='card'><h3>En route (payé, pas reçu)</h3><div class='big' style='font-size:28px'>${eur(s.route)}</div></div><div class='card'><h3>Envies</h3><div class='big' style='font-size:28px'>${eur(s.env)}</div><div class='pr'>Reste après envies : <b class='${s.apres>=0?'ok':'bad'}'>${eur(s.apres)}</b></div></div></div>
  <div class='card'><h3>Plafond de dépenses du mois</h3><div class='row' style='align-items:center'><input id='b-cap' type='number' min='0' value='${cap||''}' placeholder='ex : 100 (€)' style='max-width:200px' onchange='bCap(this.value)'><span class='pr'>${cap?eur(mp)+' dépensés sur '+eur(cap):'Facultatif : le site te prévient quand tu approches de ta limite'}</span></div><div class='bar'><i style='width:${cap?Math.min(100,mp/cap*100):0}%'></i></div></div>
  <div class='kan'>${col('Envies','Envie')}${col('En route','En route')}${col('Reçus','Reçu')}</div>
- <div class='g2'><div class='card'><h2>Ajouter de l’argent</h2><label>Libellé</label><input id='b-al' placeholder='Apport, cadeau...'><label for='b-owner'>Apport de</label><select id='b-owner'><option>En commun</option><option>Gatien</option><option>Jules</option></select><label>Montant (€)</label><input id='b-am' type='number' step='0.01' min='0'><button class='btn' onclick='bApp()'>Ajouter</button><button class='btn s' onclick='openTeam(teamMember)'>Tous les apports</button><div style='margin-top:12px'>${ap}</div></div>
- <div class='card'><h2>Nouvelle dépense ou envie</h2><label>Article</label><input id='b-l'><label for='expense-owner'>Dépense de</label><select id='expense-owner'><option value=''>En commun</option><option>Gatien</option><option>Jules</option></select><div class='g2'><div><label>Montant (€)</label><input id='b-m' type='number' step='0.01' min='0'></div><div><label>Plateforme ou vendeur</label><input id='b-p'></div></div><label>Livraison prévue (facultatif)</label><input id='b-d' type='date'><span class='lb'>Statut</span><div class='row' id='b-s'></div><button class='btn' onclick='bAdd()'>Ajouter</button></div></div>
+ <div class='g2'><div class='card'><h2>Ajouter de l’argent</h2><label>Libellé</label><input id='b-al' placeholder='Apport, cadeau...'><label for='b-owner'>Apport de</label><select id='b-owner'><option>En commun</option>${workspaceNames.map(n=>`<option>${esc(n)}</option>`).join('')}</select><label>Montant (€)</label><input id='b-am' type='number' step='0.01' min='0'><button class='btn' onclick='bApp()'>Ajouter</button><button class='btn s' onclick='openTeam(teamMember)'>Tous les apports</button><div style='margin-top:12px'>${ap}</div></div>
+ <div class='card'><h2>Nouvelle dépense ou envie</h2><label>Article</label><input id='b-l'><label for='expense-owner'>Dépense de</label><select id='expense-owner'><option value=''>En commun</option>${workspaceNames.map(n=>`<option>${esc(n)}</option>`).join('')}</select><div class='g2'><div><label>Montant (€)</label><input id='b-m' type='number' step='0.01' min='0'></div><div><label>Plateforme ou vendeur</label><input id='b-p'></div></div><label>Livraison prévue (facultatif)</label><input id='b-d' type='date'><span class='lb'>Statut</span><div class='row' id='b-s'></div><button class='btn' onclick='bAdd()'>Ajouter</button></div></div>
  `;
  $('expense-owner').value=teamMember; $('expense-owner').disabled=!!teamMember; $('b-owner').value=teamMember || 'En commun'; $('b-owner').disabled=!!teamMember;
  chips('b-s',['Envie','En route','Reçu'],()=>S.bs,v=>S.bs=v);chips('b-v',['Inclure mes ventes','Sans mes ventes'],()=>budgetOption('ventes')?'Inclure mes ventes':'Sans mes ventes',v=>{BUD[budgetKey('ventes')]=v==='Inclure mes ventes';bsave();budget()})}

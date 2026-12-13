@@ -1,6 +1,6 @@
 let teamRows = [], teamAccount, teamChannel, teamRevision = 0;
 let teamReady = false, teamStatus = '';
-const teamMembers = ['Gatien','Jules'];
+const teamMembers = workspaceNames; /* v9 : prénoms réglables (Réglages › Équipe) */
 const teamTable = 'fusiona_equipe';
 const teamBusy = new Set();
 
@@ -56,7 +56,7 @@ function teamRender() {
       ledger.append(line); continue;
     }
     const article = Store.all().find(item=>String(item.id)===row.article);
-    const detail = [row.member || 'À attribuer',row.done ? 'Terminée' : 'À faire'];
+    const detail = [row.member || 'À attribuer',row.done ? 'Terminée' : row.en_cours ? 'En cours' : 'À faire'];
     if (article) detail.push(nm(article));
     line.append(teamNode('span',detail.join(' · ')));
     const actions=teamNode('div',''); actions.className='row';
@@ -201,6 +201,7 @@ function teamConnect() {
         if(uid!==account || budgetPending || !change.new?.data?.budget) return;
         BUD=Object.assign(newBud(),change.new.data.budget); budgetBaseline=structuredClone(BUD); BLOADED=true;
         updateBudgetView(); teamRender();
+        if(['dash','today'].includes(document.body.dataset.pg)) refreshStockViews();
       })
       .subscribe(status=>{if(status==='SUBSCRIBED') teamRefresh();});
     teamRefresh();
@@ -230,7 +231,7 @@ async function teamWrite(action,row,changes={},lock=row.id) {
       updateBudgetView();
     }
     return account===teamAccount;
-  } catch { toast('Enregistrement impossible. Vérifie la connexion.'); return false; }
+  } catch(error) { toast(['PGRST204','42703'].includes(error?.code)?'Mise à jour de la base nécessaire : lance juga-v9.sql dans Supabase.':'Enregistrement impossible. Vérifie la connexion.'); return false; }
   finally {teamBusy.delete(lock);teamRender();}
 }
 $('task-form').onsubmit=async event=>{

@@ -48,7 +48,7 @@ const fmtVal=(metric,v)=>metric==='ventes'?String(v):metric==='benef'?signed(v):
 
 /* Objectif de bénéfice du mois (même réglage que l'ancien tableau de bord) */
 function monthGoal(V,now=new Date()){
-  const goal=+localStorage.getItem(budgetKey('fusiona-obj'))||0;
+  const goal=goalGet();
   const done=V.filter(a=>{const d=new Date(a.vente);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();}).reduce((s,a)=>s+gain(a),0);
   const left=new Date(now.getFullYear(),now.getMonth()+1,0).getDate()-now.getDate();
   return {goal,done,left,pct:goal>0?Math.round(done/goal*100):null};
@@ -150,7 +150,7 @@ function todo(){
     const li=el('li','dl-row'+(t.bad?' bad':''));
     const box=btn('','dl-check',()=>{s.checked.push(t.key);save();dashLite();});
     box.setAttribute('aria-label','Cocher '+nm(t.a));
-    const label={colis:'Déposer ',resa:'Relancer ',prix:'Baisser ',photos:'Photographier ',vente:'Mettre en vente '}[t.sec]||'';
+    const label={vinted:'Prix Vinted : ',colis:'Déposer ',resa:'Relancer ',prix:'Baisser ',photos:'Photographier ',vente:'Mettre en vente '}[t.sec]||'';
     const name=btn(label+nm(t.a),'dl-name',t.sec==='colis'?t.fn:()=>edit(t.a.id));
     const tag=t.sec==='colis'?(t.bad?'retard':t.sub):t.sec==='prix'?(Math.floor((Date.now()-t.a.ajout)/DAY)+' j'):t.sec==='resa'?'réservé':'';
     li.append(box,name,el('small',t.bad?'bad':'',tag));list.append(li);

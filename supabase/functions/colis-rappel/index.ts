@@ -141,7 +141,7 @@ async function sendToUser(subs: Sub[], message: Record<string, unknown>) {
 }
 
 /* ---------------- Règle des colis ---------------- */
-type Article = { id: number | string; nom?: string; marque?: string; statut?: string; vente?: number; envoi?: any };
+type Article = { id: number | string; nom?: string; marque?: string; statut?: string; vente?: number; envoi?: any; vendu?: number; achat?: number; frais?: number };
 const name = (a: Article) => {
   const n = (a.nom || 'article').trim();
   return (n.charAt(0).toUpperCase() + n.slice(1) + (a.marque ? ' ' + a.marque : '')).trim();
@@ -202,6 +202,99 @@ async function remindAll(force = false) {
   return { comptes: byUser.size, envois: report };
 }
 
+/* ---------------- Bilans du jour, de la semaine et du mois (v9) ----------------
+   Envoyés à 21 h (heure de Paris). Le dernier jour du mois : bilan du mois.
+   Le dimanche : bilan de la semaine. Les autres jours : bilan du jour.
+   Chaque bilan se règle dans Juga › Réglages › Ventes et colis. */
+type Kind = 'jour' | 'semaine' | 'mois';
+const BILAN_HOUR = 21;
+const euro = (n: number) => (Math.round(n * 100) / 100).toFixed(2).replace('.', ',') + ' €';
+function parisDay(t: number | Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(t));
+}
+function shiftDay(day: string, n: number): string {
+  const d = new Date(day + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10);
+}
+export function periodOf(kind: Kind, today: string) {
+  if (kind === 'jour') return { from: today, to: today, key: 'jour:' + today, label: 'du jour', none: 'aujourd’hui' };
+  if (kind === 'semaine') {
+    const from = shiftDay(today, -((new Date(today + 'T12:00:00Z').getUTCDay() + 6) % 7));
+    return { from, to: shiftDay(from, 6), key: 'semaine:' + from, label: 'de la semaine', none: 'cette semaine' };
+  }
+  const from = today.slice(0, 8) + '01';
+  const month = new Intl.DateTimeFormat('fr-FR', { month: 'long', timeZone: 'UTC' }).format(new Date(from + 'T12:00:00Z'));
+  return { from, to: today, key: 'mois:' + today.slice(0, 7), label: (/^[aeiouéh]/.test(month) ? 'd’' : 'de ') + month, none: 'ce mois-ci' };
+}
+export function kindFor(today: string, cfg: Record<string, unknown> | undefined): Kind | null {
+  const on = (k: Kind) => !cfg || cfg[k] !== false;
+  const lastOfMonth = shiftDay(today, 1).slice(5, 7) !== today.slice(5, 7);
+  const sunday = new Date(today + 'T12:00:00Z').getUTCDay() === 0;
+  if (lastOfMonth && on('mois')) return 'mois';
+  if (sunday && on('semaine')) return 'semaine';
+  return on('jour') ? 'jour' : null;
+}
+export function bilanMessage(kind: Kind, articles: Article[], budget: any, today: string) {
+  const p = periodOf(kind, today);
+  const cost = (a: Article) => (Number(a.achat) || 0) + (Number(a.frais) || 0);
+  const sold = articles.filter(a => {
+    if (!a || a.statut !== 'Vendu' || !a.vente) return false;
+    const d = parisDay(a.vente);
+    return d >= p.from && d <= p.to;
+  });
+  const ca = sold.reduce((t, a) => t + (Number(a.vendu) || 0), 0);
+  const profit = sold.reduce((t, a) => t + (Number(a.vendu) || 0) - cost(a), 0);
+  const lines = [sold.length
+    ? sold.length + ' vente' + (sold.length > 1 ? 's' : '') + ' · CA ' + euro(ca) + ' · bénéfice ' + euro(profit)
+    : 'Aucune vente ' + p.none + '.'];
+  if (kind !== 'jour' && sold.length) {
+    const best = sold.slice().sort((x, y) => ((Number(y.vendu) || 0) - cost(y)) - ((Number(x.vendu) || 0) - cost(x)))[0];
+    lines.push('Meilleure vente : ' + name(best) + ' (+' + euro((Number(best.vendu) || 0) - cost(best)) + ')');
+  }
+  const goal = Number(budget?.objectif);
+  if (goal > 0) {
+    const month = articles.filter(a => a && a.statut === 'Vendu' && a.vente && parisDay(a.vente).slice(0, 7) === today.slice(0, 7));
+    const monthProfit = month.reduce((t, a) => t + (Number(a.vendu) || 0) - cost(a), 0);
+    lines.push('Objectif du mois : ' + Math.round(monthProfit / goal * 100) + ' % (' + euro(monthProfit) + ' / ' + euro(goal) + ')');
+  }
+  const toShip = articles.filter(a => a && a.statut === 'Vendu' && a.envoi && !(a.envoi.etapes?.depose || a.envoi.etapes?.livre)).length;
+  if (toShip) lines.push(toShip + ' colis à déposer');
+  return { title: 'Bilan ' + p.label, body: lines.join('\n'), tag: 'juga-bilan', url: './' };
+}
+async function soldArticles(user: string): Promise<Article[]> {
+  const rows: { data: Article }[] = await db('articles?select=data&user_id=eq.' + user + '&data->>statut=eq.Vendu');
+  return rows.map(r => r.data);
+}
+async function userBudget(user: string): Promise<any> {
+  const settings: { data: any }[] = await db('reglages?select=data&user_id=eq.' + user);
+  return settings[0]?.data?.budget || {};
+}
+async function digestAll(force = false) {
+  if (!force && parisHour() !== BILAN_HOUR) return { skipped: 'pas l’heure' };
+  const today = parisDay(new Date());
+  const subs: Sub[] = await db('juga_push?select=endpoint,p256dh,auth,user_id');
+  const byUser = new Map<string, Sub[]>();
+  for (const s of subs) byUser.set(s.user_id, [...(byUser.get(s.user_id) || []), s]);
+  const report: Record<string, unknown>[] = [];
+  for (const [user, devices] of byUser) {
+    const budget = await userBudget(user);
+    const kind = kindFor(today, budget.bilans);
+    if (!kind) continue;
+    const key = periodOf(kind, today).key;
+    const done: unknown[] = await db('juga_push_sent?select=article_id&kind=eq.bilan&user_id=eq.' + user + '&article_id=eq.' + encodeURIComponent(key));
+    if (done.length) continue;
+    const result = await sendToUser(devices, bilanMessage(kind, await soldArticles(user), budget, today));
+    if (result.ok) {
+      await db('juga_push_sent', {
+        method: 'POST',
+        headers: { Prefer: 'resolution=ignore-duplicates,return=minimal' },
+        body: JSON.stringify([{ user_id: user, article_id: key, kind: 'bilan' }]),
+      });
+    }
+    report.push({ bilan: kind, appareils: devices.length, ...result });
+  }
+  return { comptes: byUser.size, envois: report };
+}
+
 /* Utilisateur connecté (pour le bouton « Tester ») */
 async function currentUser(req: Request): Promise<string | null> {
   const token = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -222,12 +315,21 @@ async function handle(req: Request): Promise<Response> {
     if (req.method === 'GET' && url.searchParams.has('cle')) return json({ publicKey: VAPID_PUBLIC });
     if (req.method !== 'POST') return json({ error: 'Méthode non prise en charge' }, 405);
     if (CRON_SECRET && req.headers.get('x-cron-secret') === CRON_SECRET) {
-      return json(await remindAll(url.searchParams.has('force')));
+      const rappels = await remindAll(url.searchParams.has('force'));
+      let bilans: unknown;
+      try { bilans = await digestAll(url.searchParams.has('bilan')); } catch (error) { bilans = { error: String((error as Error).message || error) }; }
+      return json({ rappels, bilans });
     }
     const user = await currentUser(req);
     if (!user) return json({ error: 'Non autorisé' }, 401);
     const devices: Sub[] = await db('juga_push?select=endpoint,p256dh,auth,user_id&user_id=eq.' + user);
     if (!devices.length) return json({ error: 'Aucun appareil abonné sur ce compte.' }, 404);
+    const body = await req.json().catch(() => ({}));
+    if (['jour', 'semaine', 'mois'].includes(body?.bilan)) {
+      const today = parisDay(new Date());
+      const message = bilanMessage(body.bilan as Kind, await soldArticles(user), await userBudget(user), today);
+      return json({ appareils: devices.length, ...(await sendToUser(devices, message)) });
+    }
     const result = await sendToUser(devices, {
       title: 'Juga · test', body: 'Les rappels de colis marchent sur cet appareil ✓', tag: 'juga-test', url: './#colis',
     });

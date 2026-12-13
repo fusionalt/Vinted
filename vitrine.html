@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Juga · La revente Vinted, version pro</title>
+<meta name="description" content="Juga réunit ton stock, tes ventes, tes colis et ton budget dans une seule app, pensée pour revendre à plusieurs sur Vinted.">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#2f6bff">
+<style>
+:root{--acc:#2f6bff;--deep:#1d3a8a;--bg:#f6f7fb;--s:#fff;--t:#0f172a;--m:#5b6476;--l:#e3e7ef;--ok:#16a34a;--bad:#dc2626;--warn:#ea8a00}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0f19;--s:#131a2a;--t:#eef2fb;--m:#9aa5bd;--l:#243049}}
+.nav img.logo-dark{display:none}
+@media (prefers-color-scheme:dark){.nav img.logo-light{display:none}.nav img.logo-dark{display:block}}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--t);line-height:1.55}
+a{color:inherit}
+.wrap{width:min(1120px,92vw);margin:0 auto}
+header{position:sticky;top:0;z-index:5;backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--l)}
+.nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+.nav img{height:22px;display:block}
+.nav nav{display:flex;gap:10px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:650;text-decoration:none;border:1px solid transparent;transition:transform .15s,box-shadow .15s}
+.btn.p{background:var(--acc);color:#fff;box-shadow:0 8px 24px color-mix(in srgb,var(--acc) 35%,transparent)}
+.btn.p:hover{transform:translateY(-1px)}
+.btn.g{border-color:var(--l);background:var(--s)}
+.hero{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center;padding:72px 0 56px}
+.tag{display:inline-block;font-size:13px;font-weight:650;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent);padding:6px 12px;border-radius:99px}
+h1{font-size:clamp(36px,5.4vw,60px);line-height:1.04;letter-spacing:-.03em;margin:16px 0}
+h1 span{color:var(--acc)}
+.lead{font-size:19px;color:var(--m);max-width:34em}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.pills span{font-size:13px;border:1px solid var(--l);background:var(--s);padding:6px 11px;border-radius:99px;color:var(--m)}
+/* Maquette de l'app (données d'exemple) */
+.mock{background:var(--s);border:1px solid var(--l);border-radius:22px;padding:18px;box-shadow:0 30px 80px rgba(15,23,42,.14);display:grid;gap:12px;transform:rotate(-1.2deg)}
+.mock .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{border:1px solid var(--l);border-radius:14px;padding:14px;background:var(--bg)}
+.card small{color:var(--m);font-size:12px;display:block}
+.card b{font-size:26px;letter-spacing:-.02em}
+.up{color:var(--ok);font-weight:650;font-size:13px}
+.ring{display:flex;align-items:center;gap:14px}
+.ring svg{width:64px;height:64px}
+.list{display:grid;gap:7px}
+.item{display:flex;align-items:center;gap:10px;font-size:14px}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.item em{margin-left:auto;font-style:normal;font-size:12px;color:var(--m)}
+.ex{font-size:11px;color:var(--m);text-align:right;margin:-4px 4px 0}
+section{padding:64px 0}
+h2{font-size:clamp(28px,3.6vw,40px);letter-spacing:-.02em;margin:0 0 10px}
+.sub{color:var(--m);font-size:17px;margin:0 0 32px;max-width:40em}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.f{background:var(--s);border:1px solid var(--l);border-radius:16px;padding:20px}
+.f i{font-style:normal;font-size:24px}
+.f h3{margin:10px 0 6px;font-size:17px}
+.f p{margin:0;color:var(--m);font-size:14.5px}
+.new{background:linear-gradient(135deg,var(--deep),var(--acc));color:#fff;border-radius:24px;padding:40px}
+.new .sub{color:rgba(255,255,255,.8)}
+.new .grid{grid-template-columns:repeat(4,1fr)}
+.new .f{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.18)}
+.new .f p{color:rgba(255,255,255,.82)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.step{background:var(--s);border:1px solid var(--l);border-radius:16px;padding:22px}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;margin-bottom:12px}
+.step h3{margin:0 0 6px}.step p{margin:0;color:var(--m)}
+details{background:var(--s);border:1px solid var(--l);border-radius:14px;padding:16px 18px;margin-bottom:10px}
+summary{font-weight:650;cursor:pointer}
+details p{color:var(--m);margin:10px 0 0}
+.final{text-align:center;padding:72px 0}
+.final .cta{justify-content:center}
+footer{border-top:1px solid var(--l);padding:26px 0;color:var(--m);font-size:13px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:900px){.hero{grid-template-columns:1fr;padding-top:44px}.mock{transform:none}.grid,.new .grid{grid-template-columns:1fr 1fr}.steps{grid-template-columns:1fr}}
+@media (max-width:560px){.grid,.new .grid{grid-template-columns:1fr}.nav .g{display:none}.new{padding:26px}}
+@media (prefers-reduced-motion:no-preference){.mock{animation:float 7s ease-in-out infinite}@keyframes float{50%{transform:rotate(-1.2deg) translateY(-8px)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a href="vitrine.html" aria-label="Juga, accueil"><img class="logo-light" src="assets/juga-wordmark.png" alt="JUGA"><img class="logo-dark" src="assets/juga-wordmark-white.png" alt="JUGA"></a>
+  <nav><a class="btn g" href="index.html">Se connecter</a><a class="btn p" href="index.html#inscription">Créer un compte</a></nav>
+</div></header>
+
+<main>
+<div class="wrap hero">
+  <div>
+    <span class="tag">Pour les revendeurs Vinted</span>
+    <h1>La revente Vinted, <span>version pro.</span></h1>
+    <p class="lead">Juga réunit ton stock, tes ventes, tes colis et ton budget dans une seule app. Pensée pour revendre à deux, utilisable seul.</p>
+    <div class="cta"><a class="btn p" href="index.html#inscription">Créer le compte de mon équipe</a><a class="btn g" href="#fonctions">Voir ce que fait Juga</a></div>
+    <div class="pills"><span>✓ Sur téléphone et ordinateur</span><span>✓ Notifications de colis</span><span>✓ Données privées par équipe</span></div>
+  </div>
+  <div>
+    <div class="mock" aria-hidden="true">
+      <div class="row">
+        <div class="card"><small>Bénéfice du mois</small><b>+1 284 €</b><div class="up">▲ 18 % vs mois dernier</div></div>
+        <div class="card ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="var(--l)" stroke-width="4"/><circle cx="18" cy="18" r="15" fill="none" stroke="var(--acc)" stroke-width="4" stroke-linecap="round" stroke-dasharray="67 94" transform="rotate(-90 18 18)"/></svg><div><small>Objectif</small><b style="font-size:20px">71 %</b></div></div>
+      </div>
+      <div class="card"><small>À faire aujourd’hui</small>
+        <div class="list" style="margin-top:8px">
+          <div class="item"><span class="dot" style="background:var(--bad)"></span>Déposer · Jean Levi’s 501<em>en retard</em></div>
+          <div class="item"><span class="dot" style="background:var(--warn)"></span>Déposer · Sweat Carhartt<em>il reste 9 h</em></div>
+          <div class="item"><span class="dot" style="background:var(--acc)"></span>Prix Vinted · Veste Zara → 22 €<em>baisse auto</em></div>
+          <div class="item"><span class="dot" style="background:var(--ok)"></span>Photographier · Polo Ralph Lauren<em>sac 3</em></div>
+        </div>
+      </div>
+    </div>
+    <p class="ex">Données d’exemple</p>
+  </div>
+</div>
+
+<section id="fonctions"><div class="wrap">
+  <h2>Tout ton business au même endroit</h2>
+  <p class="sub">De l’achat en friperie jusqu’au colis déposé, Juga suit chaque article et calcule ce que tu gagnes vraiment.</p>
+  <div class="grid">
+    <div class="f"><i>👕</i><h3>Un stock qui se pilote</h3><p>Fiches avec photos, prix, état et emplacement. Filtres, vue galerie, actions groupées. Juga repère les articles qui dorment.</p></div>
+    <div class="f"><i>📈</i><h3>Le bénéfice, tout seul</h3><p>Chaque vente calcule ta marge. Objectif du mois, comparaison avec la période précédente, marques les plus rentables.</p></div>
+    <div class="f"><i>📦</i><h3>Aucun colis en retard</h3><p>Une fiche colis après chaque vente, un compte à rebours, et une notification sur ton téléphone, même app fermée.</p></div>
+    <div class="f"><i>⚖️</i><h3>Verdict d’achat</h3><p>Avant d’acheter, Juga compare le prix demandé à tes ventes passées : passer, négocier ou acheter.</p></div>
+    <div class="f"><i>👛</i><h3>Un budget clair</h3><p>Porte-monnaie, enveloppes Envies / En route / Reçus, plafond du mois et apports de chacun.</p></div>
+    <div class="f"><i>🤝</i><h3>Pensé pour revendre à deux</h3><p>Un espace chacun et un espace commun, une messagerie, un planning partagé et des tâches.</p></div>
+    <div class="f"><i>📷</i><h3>Atelier photo</h3><p>Détourage, fond propre et recadrage automatique pour des annonces nettes.</p></div>
+    <div class="f"><i>✧</i><h3>Jugia, l’assistante</h3><p>Pose une question sur ton stock, prépare une tâche, ou fais rédiger ton annonce.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap new">
+  <h2>Nouveau dans Juga</h2>
+  <p class="sub">Les dernières fonctions, ajoutées pour gagner du temps chaque jour.</p>
+  <div class="grid">
+    <div class="f"><i>🏷</i><h3>Étiquettes QR</h3><p>Une étiquette par sac de rangement. Tu la scannes, tu vois ce qu’il contient.</p></div>
+    <div class="f"><i>↘</i><h3>Baisse automatique</h3><p>Un article ne part pas ? Juga baisse son prix après le délai choisi, jamais sous ton coût.</p></div>
+    <div class="f"><i>🔔</i><h3>Bilans notifiés</h3><p>Chaque soir, chaque semaine et chaque mois : ventes, chiffre d’affaires et bénéfice.</p></div>
+    <div class="f"><i>📄</i><h3>Récap annuel</h3><p>Un récap prêt à imprimer, et une alerte avant le seuil de déclaration DAC7.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Prêt en trois minutes</h2>
+  <p class="sub">Pas d’installation compliquée : Juga s’ouvre dans le navigateur et s’ajoute à l’écran d’accueil comme une app.</p>
+  <div class="steps">
+    <div class="step"><h3>Crée le compte de ton équipe</h3><p>Un e-mail, un mot de passe, puis les prénoms des membres.</p></div>
+    <div class="step"><h3>Ajoute tes articles</h3><p>Photo, prix d’achat, prix voulu : Juga prépare l’annonce et les prix conseillés.</p></div>
+    <div class="step"><h3>Installe-le sur ton téléphone</h3><p>Partager › « Sur l’écran d’accueil », puis active les notifications.</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap" style="max-width:760px">
+  <h2>Questions fréquentes</h2>
+  <details><summary>Qui peut voir mes données ?</summary><p>Seulement ton équipe. Chaque compte Juga est un espace séparé : les articles, ventes, messages et tâches d’une équipe ne sont jamais visibles par une autre.</p></details>
+  <details><summary>Juga modifie-t-il mes annonces Vinted ?</summary><p>Non. Juga n’a pas accès à ton compte Vinted. Quand un prix baisse dans Juga, il te rappelle de le changer sur Vinted.</p></details>
+  <details><summary>Ça marche sur iPhone ?</summary><p>Oui, dans Safari. Pour recevoir les notifications, ajoute Juga à l’écran d’accueil (iOS 16.4 ou plus récent).</p></details>
+  <details><summary>Je revends seul, c’est utile ?</summary><p>Oui. L’espace commun suffit : stock, ventes, colis, budget et bilans marchent de la même façon.</p></details>
+  <details><summary>C’est quoi DAC7 ?</summary><p>Une règle européenne : les plateformes comme Vinted transmettent aux impôts les vendeurs qui dépassent 30 ventes ou 2 000 € dans l’année. Juga te prévient quand tu t’en approches.</p></details>
+</div></section>
+
+<div class="wrap final">
+  <h2>Revends mieux, à deux.</h2>
+  <p class="sub" style="margin:0 auto 6px">Qualité vérifiée · Envoi rapide · Suivi pro</p>
+  <div class="cta"><a class="btn p" href="index.html#inscription">Créer un compte</a><a class="btn g" href="index.html">J’ai déjà un compte</a></div>
+</div>
+</main>
+
+<footer><div class="wrap"><span>© <span id="y"></span> Juga</span><span>Juga est un outil indépendant, sans lien avec Vinted.</span></div></footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>
