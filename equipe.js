@@ -199,9 +199,12 @@ function teamConnect() {
       })
       .on('postgres_changes',{event:'*',schema:'public',table:'reglages',filter:'user_id=eq.'+account},change=>{
         if(uid!==account || budgetPending || !change.new?.data?.budget) return;
+        const shown=b=>stableJSON(Object.fromEntries(Object.entries(b||{}).filter(([k])=>/^(today_|objectif|regle_|baisse_auto|partage_commun|equipe|dac7)/.test(k))));
+        const before=shown(BUD);
         BUD=Object.assign(newBud(),change.new.data.budget); budgetBaseline=structuredClone(BUD); BLOADED=true;
         updateBudgetView(); teamRender();
-        if(['dash','today'].includes(document.body.dataset.pg)) refreshStockViews();
+        /* v9 : on ne redessine l'accueil que si ce qu'il affiche a vraiment changé (évite les animations en boucle) */
+        if(before!==shown(BUD) && ['dash','today'].includes(document.body.dataset.pg)) refreshStockViews();
       })
       .subscribe(status=>{if(status==='SUBSCRIBED') teamRefresh();});
     teamRefresh();

@@ -171,7 +171,7 @@ function loadQR(){
   if(window.qrcode)return Promise.resolve();
   return new Promise((ok,ko)=>{const s=document.createElement('script');s.src=QR_LIB;s.onload=ok;s.onerror=()=>ko(Error('Impossible de charger le générateur de QR codes. Vérifie la connexion.'));document.head.append(s);});
 }
-function qrSvg(text){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag(4,8);}
+function qrSvg(text,margin){const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag(4,margin==null?8:margin);}
 const placeKey=s=>String(s||'').trim().toLowerCase();
 const placeLink=loc=>location.origin+location.pathname+'#rangement='+encodeURIComponent(loc);
 function places(){
@@ -206,25 +206,60 @@ function openLabels(){
   const allB=button('Tout cocher','btn s',()=>{places().forEach(p=>chosen.add(p.loc));extra.forEach(x=>chosen.add(x));draw();go2.disabled=!chosen.size;});
   const go2=button('Imprimer les étiquettes','btn',()=>printLabels([...chosen]));go2.disabled=true;
   tools.append(allB,go2);
-  body.append(list,add,tools);draw();d.showModal();
+  /* Format d'étiquette (imprimante thermique) + aperçu en taille réelle */
+  const fmtBox=h('div','j9-fmt');
+  const prev=h('div','j9-lab-prev');
+  const drawFmt=()=>{
+    const cur=labelFormat();
+    fmtBox.replaceChildren(h('b','','Format'));
+    const seg=h('div','j9-seg');
+    for(const [k,f] of Object.entries(LABEL_FORMATS)){
+      const b=button(f.nom,'chip'+(k===cur?' on':''),()=>{localStorage.setItem('juga-label-format',k);drawFmt();});
+      b.setAttribute('aria-pressed',String(k===cur));seg.append(b);
+    }
+    fmtBox.append(seg,h('small','',LABEL_FORMATS[cur].aide));
+    const sample=[...chosen][0]||places()[0]?.loc||'Sac 3';
+    loadQR().then(()=>{prev.innerHTML=`<div class="j9-tl-wrap" data-f="${cur}">${labelHTML(sample,cur)}</div><small>Aperçu en taille réelle</small>`;})
+      .catch(()=>{prev.textContent='Aperçu indisponible hors connexion.';});
+  };
+  body.append(list,add,fmtBox,prev,tools);draw();drawFmt();d.showModal();
 }
 /* Impression dans la page (pas de fenêtre pop-up, plus fiable sur iPhone). */
-function printSheet(html){
+function printSheet(html,pageCss){
   let box=$('j9-print');
   if(!box){box=h('div');box.id='j9-print';document.body.append(box);}
   box.innerHTML=html;
+  $('j9-page')?.remove();
+  if(pageCss){const st=h('style');st.id='j9-page';st.textContent='@media print{'+pageCss+'}';document.head.append(st);}
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   document.body.classList.add('j9-printing');
-  const done=()=>{document.body.classList.remove('j9-printing');box.replaceChildren();removeEventListener('afterprint',done);};
+  const done=()=>{document.body.classList.remove('j9-printing');box.replaceChildren();$('j9-page')?.remove();removeEventListener('afterprint',done);};
   addEventListener('afterprint',done);
   setTimeout(()=>window.print(),80);
 }
 const escH=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+/* Étiquettes pour imprimante thermique : une étiquette par page, noir pur, sans bordure. */
+const LABEL_FORMATS={
+  '50x30':{nom:'50 × 30 mm',w:50,h:30,aide:'Le format le plus courant des petites imprimantes thermiques.'},
+  '40x30':{nom:'40 × 30 mm',w:40,h:30,aide:'Pour les rouleaux plus étroits.'},
+  '62x29':{nom:'62 × 29 mm',w:62,h:29,aide:'Rouleaux Brother DK (QL-500, QL-700, QL-800…).'},
+  '57x32':{nom:'Ticket 57 mm',w:57,h:32,aide:'Imprimante à tickets de caisse 57 mm : coupe entre chaque étiquette.'},
+  'a4':{nom:'Feuille A4',w:50,h:30,aide:'Planche de 27 étiquettes 50 × 30 mm à découper, pour une imprimante classique.'}
+};
+function labelFormat(){const k=localStorage.getItem('juga-label-format');return LABEL_FORMATS[k]?k:'50x30';}
+function labelHTML(loc,fmt){
+  const f=LABEL_FORMATS[fmt]||LABEL_FORMATS['50x30'];
+  const n=String(loc).length,scale=f.w<45?.82:f.w>55?1.12:1;
+  const size=(n<=6?17:n<=10?14:n<=16?11:n<=24?9:7.5)*scale;
+  return `<div class="tl" style="--w:${f.w}mm;--h:${f.h}mm;--fs:${size.toFixed(1)}pt">${qrSvg(placeLink(loc),0)}<div class="tx"><span class="k">JUGA</span><b>${escH(loc)}</b><small>Scanne pour voir le contenu</small></div></div>`;
+}
 async function printLabels(locs){
   if(!locs.length)return;
   try{await loadQR();}catch(e){toast(e.message);return;}
-  const cards=locs.map(loc=>`<div class="lab">${qrSvg(placeLink(loc))}<div><b>${escH(loc)}</b><small>JUGA · scanne pour voir le contenu</small></div></div>`).join('');
-  printSheet(`<div class="j9-labs">${cards}</div>`);
+  const fmt=labelFormat(),f=LABEL_FORMATS[fmt];
+  const cards=locs.map(loc=>labelHTML(loc,fmt)).join('');
+  const page=fmt==='a4'?'@page{size:A4;margin:8mm}':`@page{size:${f.w}mm ${f.h}mm;margin:0}`;
+  printSheet(`<div class="j9-tls" data-f="${fmt}">${cards}</div>`,page);
 }
 function openPlace(loc){
   const k=placeKey(loc);

@@ -1,0 +1,68 @@
+/* ==========================================================================
+   JUGA · Animations (v9) — réglées dans Réglages › Animations (animations.js)
+   Tout est joué une seule fois : aucune animation en boucle.
+   ========================================================================== */
+:root{--fx-ease:cubic-bezier(.16,1,.3,1);--fx-accent:var(--accent,var(--acc,#2f8a5a))}
+
+/* Plus aucune animation infinie héritée des anciennes versions */
+body::before,body::after{animation:none!important}
+.logo,.drop{animation:none!important}
+
+/* ---------- 1. Écran de lancement ---------- */
+#juga-intro{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;padding:0;border:0;border-radius:0;color:var(--t,#10261b);background:radial-gradient(120% 80% at 50% 45%,#fff 0%,#f3f6f4 55%,#e7ece9 100%);overflow:hidden}
+#juga-intro[open]{display:grid;place-items:center;animation:jx-fade .35s ease both}
+#juga-intro::backdrop{background:transparent}
+#juga-intro.jx-out{animation:jx-leave .5s var(--fx-ease) both}
+#juga-intro.jx-out .jx-stage{animation:jx-zoom .5s var(--fx-ease) both}
+.jx-stage{display:flex;flex-direction:column;align-items:center;gap:18px;width:min(72vw,340px);padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+/* Le logo garde ses proportions : plus rien n'est coupé sur les côtés */
+.jx-logo{width:100%;line-height:0}
+.jx-logo img{display:block;width:100%;height:auto;max-width:none;object-fit:contain;mix-blend-mode:normal;filter:none;
+  animation:jx-logo 1s var(--fx-ease) .1s both}
+.jx-line{display:block;width:100%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--fx-accent),transparent);transform-origin:center;animation:jx-line .9s var(--fx-ease) .45s both}
+.jx-tag{margin:0;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;opacity:.7;text-align:center;animation:jx-up .7s var(--fx-ease) .7s both}
+#juga-intro .jx-skip{position:absolute;bottom:max(24px,calc(env(safe-area-inset-bottom) + 12px));right:max(24px,env(safe-area-inset-right));opacity:0;animation:jx-fade .4s ease .9s both}
+html[data-mode=dark] #juga-intro,[data-theme=sombre] #juga-intro{background:radial-gradient(120% 80% at 50% 45%,#1a2420 0%,#101614 60%,#0b0f0d 100%);color:#e9f2ed}
+html[data-skin] #juga-intro{background:radial-gradient(120% 80% at 50% 45%,color-mix(in oklab,var(--acc) 12%,var(--bg)),var(--bg) 70%)!important}
+html[data-skin] #juga-intro .jx-logo img{filter:none}
+html[data-skin][data-mode=dark] #juga-intro .jx-logo img{filter:brightness(0) invert(1)}
+@keyframes jx-logo{0%{opacity:0;transform:translateY(10px) scale(.96);filter:blur(8px);clip-path:inset(0 50% 0 50%)}60%{filter:blur(0)}100%{opacity:1;transform:none;filter:blur(0);clip-path:inset(0 0 0 0)}}
+html[data-skin][data-mode=dark] .jx-logo img{animation-name:jx-logo-dark}
+@keyframes jx-logo-dark{0%{opacity:0;transform:translateY(10px) scale(.96);filter:brightness(0) invert(1) blur(8px);clip-path:inset(0 50% 0 50%)}100%{opacity:1;transform:none;filter:brightness(0) invert(1);clip-path:inset(0 0 0 0)}}
+@keyframes jx-line{from{opacity:0;transform:scaleX(0)}to{opacity:1;transform:scaleX(1)}}
+@keyframes jx-up{from{opacity:0;transform:translateY(8px)}to{opacity:.7;transform:none}}
+@keyframes jx-fade{from{opacity:0}to{opacity:1}}
+@keyframes jx-leave{from{opacity:1}to{opacity:0}}
+@keyframes jx-zoom{to{transform:scale(1.06);filter:blur(4px)}}
+
+/* ---------- 2. Changement d'onglet ---------- */
+html:not([data-fx-onglets=on]) :is(.pg.on,.it){animation:none!important}
+html[data-fx-onglets=on] .pg.on{animation:none}
+html[data-fx-onglets=on] .pg.fx-in{animation:fx-page .45s var(--fx-ease) both}
+html[data-fx-onglets=on] .fx-rise{animation:fx-rise .65s var(--fx-ease) both;animation-delay:calc(var(--fx-i,0) * 45ms + 40ms)}
+@keyframes fx-page{from{opacity:0}to{opacity:1}}
+@keyframes fx-rise{from{opacity:0;transform:translateY(14px) scale(.99)}to{opacity:1;transform:none}}
+
+/* ---------- 3. Chiffres ---------- */
+.fx-counting{font-variant-numeric:tabular-nums}
+html[data-fx-chiffres=on] .fx-counted{animation:fx-settle .7s ease-out}
+@keyframes fx-settle{0%{color:var(--fx-accent)}100%{}}
+
+/* ---------- 4. Lumière qui suit le curseur ---------- */
+#fx-glow{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .6s ease;
+  background:radial-gradient(600px circle at var(--mx,50%) var(--my,30%),color-mix(in srgb,var(--fx-accent) 20%,transparent),transparent 62%)}
+html[data-fx-curseur=on].fx-pointer #fx-glow{opacity:1}
+html[data-fx-curseur=on] :is(.it,.tm-task){background-image:radial-gradient(360px circle at var(--cx,-999px) var(--cy,-999px),color-mix(in srgb,var(--fx-accent) 7%,transparent),transparent 70%)}
+@media (hover:none){#fx-glow{display:none}}
+
+/* ---------- 5. Survol ---------- */
+html[data-fx-survol=on] :is(.card,.it,.tm-task,.kpi){transition:transform .35s var(--fx-ease),box-shadow .35s var(--fx-ease),border-color .25s ease}
+@media (hover:hover){
+  html[data-fx-survol=on] :is(.it,.tm-task,.kpi):hover{transform:translateY(-3px)!important;box-shadow:0 10px 30px -12px #0003!important}
+  html[data-fx-survol=on] .card:hover{box-shadow:0 12px 34px -16px #0003!important}
+}
+html[data-fx-survol=on] :is(.btn,.chip,.ic,#tabbar button):active{transform:scale(.96)!important;transition:transform .12s ease}
+html[data-fx-survol=off] :is(.it,.kpi,.card,.btn,.chip):hover{transform:none!important}
+
+/* Tout couper si le réglage est « Aucune » */
+html[data-motion=off] .fx-rise,html[data-motion=off] .pg.fx-in{animation:none!important}

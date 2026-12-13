@@ -49,7 +49,7 @@ function todayStore(){
     if(!synced)return;
     const seen={};for(const [k,v] of Object.entries(s.seen))seen[k]={label:v.label,sec:v.sec};
     const next={date:s.date,seen,checked:s.checked.slice().sort()};
-    if(JSON.stringify(next)!==JSON.stringify(BUD[bk]||null)){BUD[bk]=next;bsave();}
+    if(stableJSON(next)!==stableJSON(BUD[bk]||null)){BUD[bk]=next;bsave();}
   }};
 }
 function todayTasks(){

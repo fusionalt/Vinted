@@ -10,6 +10,7 @@ function workspaceStock(){return Store.all().filter(inWorkspace);}
 function budgetKey(key){return teamMember ? key+'_'+teamMember : key;}
 function budgetOption(key){return BUD[budgetKey(key)] ?? (key==='ventes'?true:0);}
 /* v9 : objectif du mois enregistré avec le budget (synchronisé entre appareils) */
+function stableJSON(v){return JSON.stringify(v,(k,x)=>x&&typeof x==='object'&&!Array.isArray(x)?Object.keys(x).sort().reduce((o,key)=>(o[key]=x[key],o),{}):x);}
 function budgetSafe(){try{return BUD;}catch(e){return null;}}
 function goalGet(){const b=budgetSafe(),k=budgetKey('objectif');if(b&&b[k]!=null&&b[k]!=='')return +b[k]||0;return +localStorage.getItem(budgetKey('fusiona-obj'))||0;}
 function goalSet(v){const n=Math.max(0,parseFloat(v)||0);try{localStorage.setItem(budgetKey('fusiona-obj'),n?String(n):'');}catch(e){}const b=budgetSafe();if(b){b[budgetKey('objectif')]=n;if(typeof bsave==='function')bsave();}}
@@ -494,7 +495,7 @@ function mergeBudget(base,local,remote){
   const merged=Object.assign(newBud(),remote);
   const LISTS=['apports','depenses','viseur','events'];
   for(const key of new Set([...Object.keys(local),...Object.keys(base)])){
-    if(LISTS.includes(key)||JSON.stringify(local[key])===JSON.stringify(base[key]))continue;
+    if(LISTS.includes(key)||stableJSON(local[key])===stableJSON(base[key]))continue;
     const r=merged[key],l=local[key];
     if(key.startsWith('today_')&&r&&l&&r.date===l.date){
       /* checklist du jour : on garde les cases cochées ailleurs, sauf celles décochées ici */

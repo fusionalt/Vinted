@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="refonte2.css?v=juga-9">
 <link rel="stylesheet" href="accueil.css?v=juga-9">
 <link rel="stylesheet" href="juga9.css?v=juga-9">
+<link rel="stylesheet" href="animations.css?v=juga-9">
 <script>
 /* Applique l'apparence avant l'affichage pour éviter un flash de couleurs. */
 (() => {
@@ -34,29 +35,37 @@
 </head>
 <body>
 <dialog id="juga-intro" aria-label="Bienvenue sur Juga">
-  <div class="intro-sign"><img src="assets/juga-wordmark.png" alt="Juga"><span class="intro-glass" aria-hidden="true"></span></div>
-  <button type="button" class="btn s" autofocus>Passer</button>
+  <div class="jx-stage"><div class="jx-logo"><img src="assets/juga-wordmark.png" alt="Juga" width="640" height="132"></div><span class="jx-line" aria-hidden="true"></span><p class="jx-tag">La revente Vinted, version pro.</p></div>
+  <button type="button" class="btn s jx-skip">Passer</button>
 </dialog>
 <script>
+/* v9 : écran de lancement. Réglable dans Réglages › Animations. */
 (() => {
   const intro = document.getElementById('juga-intro');
-  const key = 'juga-intro-session';
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let prefs = {};
+  try { prefs = JSON.parse(localStorage.getItem('juga-motion') || '{}') || {}; } catch {}
+  const mode = prefs.mode || (localStorage.getItem('fusiona-anim') === 'on' ? 'on' : 'auto');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   try {
-    if (sessionStorage.getItem(key)) return;
-    sessionStorage.setItem(key,'1');
-  } catch { /* The intro still works when storage is unavailable. */ }
-  if (reduce.matches || !intro.showModal) return;
-  intro.showModal();
-  const finish = () => { if (intro.open) intro.close(); };
-  const timer = setTimeout(finish,2350);
-  const preferenceChanged = () => { if (reduce.matches) finish(); };
-  intro.querySelector('button').onclick = finish;
-  reduce.addEventListener('change',preferenceChanged);
-  intro.addEventListener('close',() => {
-    clearTimeout(timer);
-    reduce.removeEventListener('change',preferenceChanged);
-  },{once:true});
+    if (sessionStorage.getItem('juga-intro-session')) return;
+    sessionStorage.setItem('juga-intro-session','1');
+  } catch {}
+  if (mode === 'off' || prefs.lancement === false || (mode === 'auto' && reduce) || !intro.showModal) return;
+  window.jugaPlayIntro = () => {
+    if (intro.open) return;
+    intro.classList.remove('jx-out');
+    intro.showModal();
+    let done = false;
+    const finish = () => {
+      if (done) return; done = true;
+      intro.classList.add('jx-out');
+      setTimeout(() => { if (intro.open) intro.close(); intro.classList.remove('jx-out'); }, 520);
+    };
+    const timer = setTimeout(finish, 1750);
+    intro.querySelector('.jx-skip').onclick = () => { clearTimeout(timer); finish(); };
+    intro.addEventListener('cancel', e => { e.preventDefault(); clearTimeout(timer); finish(); }, { once: true });
+  };
+  window.jugaPlayIntro();
 })();
 </script>
 <header>
@@ -290,7 +299,6 @@
 <script src="app.js?v=juga-9"></script>
 <script src="equipe.js?v=juga-9"></script>
 <script src="studio.js?v=juga-9"></script>
-<script src="counters.js?v=juga-9"></script>
 <script src="search.js?v=juga-9"></script>
 <script src="planning.js?v=juga-9"></script>
 <script src="menus.js?v=juga-9"></script>
@@ -303,5 +311,6 @@
 <script src="push.js?v=juga-9"></script>
 <script src="reglages.js?v=juga-9"></script>
 <script src="juga9.js?v=juga-9"></script>
+<script src="animations.js?v=juga-9"></script>
 </body>
 </html>

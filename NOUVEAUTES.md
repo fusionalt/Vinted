@@ -4,6 +4,18 @@
 
 Installation : suis `INSTALLER-V9.md` (site, base, deux fonctions Supabase).
 
+**Animations (nouveau réglage Réglages › Animations)**
+- Plus aucune animation en boucle. Les chiffres ne repartaient de zéro à chaque synchronisation : c'est corrigé (la sauvegarde de la checklist tournait en rond avec Supabase).
+- Nouvel écran de lancement : le logo n'est plus coupé sur téléphone.
+- Chiffres qui défilent à l'ouverture d'un onglet et quand une valeur change.
+- Changement d'onglet en fondu, cartes en cascade.
+- Lumière qui suit le curseur (ordinateur) et effets au survol.
+- Chaque animation se coupe à part, ou toutes d'un coup (« Aucune »).
+
+**Étiquettes de rangement pour imprimante thermique**
+- Formats 50 × 30, 40 × 30, 62 × 29 mm (Brother), ticket 57 mm, ou planche A4.
+- Une étiquette par page, noir pur, QR code net, aperçu en taille réelle.
+
 **Synchronisé entre téléphone et ordi**
 - L'objectif du mois est enregistré avec le budget du compte. L'ancien objectif de l'appareil est repris automatiquement.
 - Les cases cochées de « Aujourd'hui » sont partagées entre les appareils.

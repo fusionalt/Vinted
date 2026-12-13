@@ -48,11 +48,10 @@
   body.j9-printing{background:#fff!important;color:#111!important}
   body.j9-printing #j9-print{display:block;font-family:Inter,system-ui,sans-serif;color:#111}
   @page{size:A4;margin:10mm}
-  .j9-labs{display:grid;grid-template-columns:repeat(2,1fr);gap:6mm}
-  .j9-labs .lab{display:flex;align-items:center;gap:4mm;border:1px dashed #999;border-radius:3mm;padding:4mm;break-inside:avoid}
-  .j9-labs svg{width:34mm;height:34mm;flex:none}
-  .j9-labs b{display:block;font-size:20pt;line-height:1.1;color:#1d3a8a}
-  .j9-labs small{display:block;margin-top:2mm;font-size:8pt;color:#555}
+  body.j9-printing #j9-print .j9-tls .tl{break-after:page;page-break-after:always}
+  body.j9-printing #j9-print .j9-tls .tl:last-child{break-after:auto;page-break-after:auto}
+  body.j9-printing #j9-print .j9-tls[data-f=a4]{display:grid;grid-template-columns:repeat(3,50mm);grid-auto-rows:30mm;gap:2mm;justify-content:center}
+  body.j9-printing #j9-print .j9-tls[data-f=a4] .tl{break-after:auto;page-break-after:auto;outline:.2mm dashed #888;outline-offset:-.1mm}
   .j9-rec h1{color:#1d3a8a;margin:0}.j9-rec p{color:#555}
   .j9-rec .k{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:16px 0}
   .j9-rec .k div{border:1px solid #ddd;border-radius:8px;padding:8px}.j9-rec .k small{display:block;color:#666;font-size:11px}
@@ -60,3 +59,20 @@
   .j9-rec td,.j9-rec th{border-bottom:1px solid #eee;padding:4px;text-align:right}
   .j9-rec td:first-child,.j9-rec th:first-child{text-align:left;text-transform:capitalize}
 }
+
+/* ---- Étiquettes thermiques (aperçu + impression) ---- */
+.tl{width:var(--w);height:var(--h);box-sizing:border-box;display:flex;align-items:stretch;gap:2.2mm;padding:2mm 2.2mm;background:#fff;color:#000;overflow:hidden;font-family:Inter,"Helvetica Neue",Arial,system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tl svg{height:100%!important;width:auto!important;aspect-ratio:1;flex:none;shape-rendering:crispEdges}
+.tl svg path,.tl svg rect[fill="black"],.tl svg rect[fill="#000000"]{fill:#000}
+.tl .tx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;border-left:.35mm solid #000;padding-left:2mm}
+.tl .k{font-size:6pt;font-weight:800;letter-spacing:.22em;line-height:1}
+.tl b{display:block;font-size:var(--fs);font-weight:800;line-height:1.02;letter-spacing:-.01em;overflow-wrap:anywhere;hyphens:auto;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tl small{font-size:5.2pt;font-weight:600;line-height:1.15}
+.j9-fmt{display:flex;flex-direction:column;gap:6px;margin:14px 0 6px}
+.j9-fmt>small{color:var(--m);font-size:12px}
+.j9-seg{display:flex;flex-wrap:wrap;gap:6px}
+.j9-lab-prev{display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px;margin:6px 0 12px;border-radius:12px;background:var(--s2,#f2f2f2);min-height:90px;justify-content:center}
+.j9-lab-prev>small{color:var(--m);font-size:11px}
+.j9-tl-wrap .tl{box-shadow:0 1px 2px #0002,0 6px 18px #0001;border-radius:1.5mm}
+.j9-place input[type=checkbox]{width:18px!important;height:18px;flex:none;margin:0}
+.j9-places,.j9-fmt,.j9-lab-prev{flex:none}

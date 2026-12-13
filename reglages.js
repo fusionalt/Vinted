@@ -133,7 +133,7 @@
   document.body.append(dlg);
   dlg.querySelector('.set-head .ic').onclick=()=>dlg.close();
   let tab='look';
-  const TABS=[['look','Apparence'],['rules','Ventes et colis'],['team','Équipe'],['app','Application']];
+  const TABS=[['look','Apparence'],['motion','Animations'],['rules','Ventes et colis'],['team','Équipe'],['app','Application']];
   const tabs=dlg.querySelector('.set-tabs'),panel=dlg.querySelector('.set-panel');
   for(const [id,label] of TABS){
     const b=document.createElement('button');b.type='button';b.role='tab';b.dataset.tab=id;b.textContent=label;
@@ -209,8 +209,8 @@
     }
     if(tab==='app'){
       const motion=$('motion-toggle'),sound=$('sound-toggle');
-      panel.append(row('Animations','Par défaut, Juga suit le réglage « réduire les animations » de l’appareil.',seg([[true,'Toujours'],[false,'Selon l’appareil']],motion.getAttribute('aria-pressed')==='true',v=>{if(String(v)!==motion.getAttribute('aria-pressed'))motion.click();renderSettings();})));
-      panel.append(row('Son des compteurs','Un petit son quand les chiffres du tableau de bord finissent de s’animer.',toggle(sound.getAttribute('aria-pressed')==='true',v=>{if(String(v)!==sound.getAttribute('aria-pressed'))sound.click();renderSettings();})));
+      const mv=document.createElement('button');mv.type='button';mv.className='btn s';mv.textContent='Ouvrir les réglages des animations';mv.onclick=()=>{tab='motion';renderSettings();};
+      panel.append(row('Animations et son','Ils ont maintenant leur propre onglet.',mv));
       const keys=document.createElement('div');keys.className='set-note';
       keys.innerHTML='<b>Raccourcis clavier</b><br><kbd>Q</kbd> rechercher partout · <kbd>N</kbd> nouvel article · <kbd>Échap</kbd> fermer une fenêtre';
       panel.append(row('Raccourcis','',keys,true));
