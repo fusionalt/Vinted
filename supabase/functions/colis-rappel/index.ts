@@ -141,7 +141,7 @@ async function sendToUser(subs: Sub[], message: Record<string, unknown>) {
 }
 
 /* ---------------- Règle des colis ---------------- */
-type Article = { id: number | string; nom?: string; marque?: string; statut?: string; vente?: number; envoi?: any; vendu?: number; achat?: number; frais?: number };
+type Article = { id: number | string; nom?: string; marque?: string; statut?: string; vente?: number; envoi?: any; vendu?: number; achat?: number; frais?: number; fraisVente?: { port?: number; boost?: number; emballage?: number } };
 const name = (a: Article) => {
   const n = (a.nom || 'article').trim();
   return (n.charAt(0).toUpperCase() + n.slice(1) + (a.marque ? ' ' + a.marque : '')).trim();
@@ -235,7 +235,9 @@ export function kindFor(today: string, cfg: Record<string, unknown> | undefined)
 }
 export function bilanMessage(kind: Kind, articles: Article[], budget: any, today: string) {
   const p = periodOf(kind, today);
-  const cost = (a: Article) => (Number(a.achat) || 0) + (Number(a.frais) || 0);
+  /* v10 : l'envoi, le boost et l'emballage payés à la vente comptent dans le coût. */
+  const fee = (v: unknown) => Number(v) || 0;
+  const cost = (a: Article) => fee(a.achat) + fee(a.frais) + fee(a.fraisVente?.port) + fee(a.fraisVente?.boost) + fee(a.fraisVente?.emballage);
   const sold = articles.filter(a => {
     if (!a || a.statut !== 'Vendu' || !a.vente) return false;
     const d = parisDay(a.vente);
@@ -244,7 +246,7 @@ export function bilanMessage(kind: Kind, articles: Article[], budget: any, today
   const ca = sold.reduce((t, a) => t + (Number(a.vendu) || 0), 0);
   const profit = sold.reduce((t, a) => t + (Number(a.vendu) || 0) - cost(a), 0);
   const lines = [sold.length
-    ? sold.length + ' vente' + (sold.length > 1 ? 's' : '') + ' · CA ' + euro(ca) + ' · bénéfice ' + euro(profit)
+    ? sold.length + ' vente' + (sold.length > 1 ? 's' : '') + ', ' + euro(ca) + ' encaissés, ' + euro(profit) + ' de bénéfice'
     : 'Aucune vente ' + p.none + '.'];
   if (kind !== 'jour' && sold.length) {
     const best = sold.slice().sort((x, y) => ((Number(y.vendu) || 0) - cost(y)) - ((Number(x.vendu) || 0) - cost(x)))[0];

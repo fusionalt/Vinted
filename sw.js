@@ -1,64 +1,49 @@
-const prefix = 'fusiona-' + self.registration.scope + '-';
-const cacheName = prefix + 'juga-9';
-const files = ['./', 'index.html', 'style.css?v=juga-9', 'dashboard.css?v=juga-9', 'app.js?v=juga-9', 'equipe.js?v=juga-9', 'analytics.js?v=juga-9', 'studio.js?v=juga-9', 'design.css?v=juga-9', 'studio-oak.webp', 'studio-carpet.webp', 'search.js?v=juga-9','planning.js?v=juga-9','workspace.css?v=juga-9','menus.js?v=juga-9','messagerie.sql','chat.js?v=juga-9','revenue.js?v=juga-9','jugia.js?v=juga-9','manifest.json','theme.css?v=juga-9','colis.js?v=juga-9','filtres.js?v=juga-9','refonte.js?v=juga-9','refonte.css?v=juga-9','refonte2.js?v=juga-9','refonte2.css?v=juga-9','accueil.js?v=juga-9','accueil.css?v=juga-9','push.js?v=juga-9','reglages.js?v=juga-9','juga9.js?v=juga-9','juga9.css?v=juga-9','animations.js?v=juga-9','animations.css?v=juga-9','vitrine.html','assets/juga-wordmark.png','assets/favicon-32.png','assets/favicon-64.png','assets/apple-touch-icon.png','assets/icon-192.png','assets/icon-512.png'];
-const shell = new Set(files.map(file => new URL(file, self.registration.scope).href));
+/* Hors ligne et notifications. Réseau d'abord : une mise à jour arrive dès la prochaine ouverture. */
+const prefix = 'fusiona-' + self.registration.scope + '-', cacheName = prefix + 'juga-10.1';
+const files = ['./', 'index.html', 'manifest.json', 'css/base.css', 'css/pages.css', 'js/main.js',
+  ...['actions', 'config', 'disk', 'look', 'model', 'router', 'store', 'util'].map(f => 'js/core/' + f + '.js'),
+  ...['charts', 'icons', 'motion', 'rail', 'ui'].map(f => 'js/ui/' + f + '.js'),
+  ...['article', 'auth', 'buy', 'home', 'money', 'parcels', 'planning', 'settings', 'stock', 'team'].map(f => 'js/pages/' + f + '.js'),
+  ...['chat', 'demo', 'jugia', 'labels', 'moments', 'palette', 'push', 'retro', 'scan', 'studio', 'tools'].map(f => 'js/features/' + f + '.js'),
+  'assets/juga-wordmark.png', 'assets/juga-wordmark-white.png', 'assets/favicon-32.png', 'assets/apple-touch-icon.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/studio-oak.webp', 'assets/studio-carpet.webp', 'vitrine.html'];
+const shell = new Set(files.map(f => new URL(f, self.registration.scope).href));
+const outside = /^https:\/\/(cdn\.jsdelivr\.net\/npm\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/;
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(cacheName);
-    await cache.addAll(files.map(file => new Request(new URL(file, self.registration.scope), { cache: 'reload' })));
-    await self.skipWaiting();
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const cache = await caches.open(cacheName);
+  await cache.addAll(files.map(f => new Request(new URL(f, self.registration.scope), { cache: 'reload' })));
+  await self.skipWaiting();
+})()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const key of await caches.keys()) if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', e => {
+  const { request } = e; if (request.method !== 'GET') return;
+  /* Bibliothèques et polices : leur adresse contient la version, la copie locale suffit. */
+  if (outside.test(request.url)) return e.respondWith((async () => {
+    const cache = await caches.open(cacheName), saved = await cache.match(request.url); if (saved) return saved;
+    const res = await fetch(request); if (res.ok || res.type === 'opaque') cache.put(request.url, res.clone()); return res;
+  })());
+  const url = request.url.split(/[?#]/)[0]; if (!shell.has(url)) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(cacheName), saved = await cache.match(url);
+    const live = fetch(url, { cache: 'no-cache' }).then(async res => { if (res.ok) await cache.put(url, res.clone()); return res; });
+    if (!saved) return live;
+    /* Réseau trop lent : on affiche la copie au bout de 3 secondes, la mise à jour continue derrière. */
+    e.waitUntil(live.catch(() => {}));
+    return Promise.race([live.then(r => r.ok ? r : saved), new Promise(ok => setTimeout(() => ok(saved), 3000))]).catch(() => saved);
   })());
 });
 
-self.addEventListener('activate', event => {
-  event.waitUntil((async () => {
-    for (const key of await caches.keys()) {
-      if (key.startsWith(prefix) && key !== cacheName) await caches.delete(key);
-    }
-    await self.clients.claim();
-  })());
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'Juga', { body: d.body || '', icon: 'assets/icon-192.png', tag: d.tag || 'juga', renotify: true, data: { url: d.url || './#colis' } }));
 });
-
-self.addEventListener('fetch', event => {
-  const request = event.request;
-  const sdk = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js';
-  if (request.method !== 'GET' || !(shell.has(request.url) || request.url === sdk)) return;
-  event.respondWith((async () => {
-    const cache = await caches.open(cacheName);
-    try {
-      const response = await fetch(request);
-      if (response.ok || response.type === 'opaque') await cache.put(request, response.clone());
-      return response;
-    } catch (error) {
-      const saved = await cache.match(request);
-      if (saved) return saved;
-      throw error;
-    }
-  })());
-});
-
-/* Rappels de colis envoyés par le serveur (fonction Supabase colis-rappel) */
-self.addEventListener('push', event => {
-  let data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (error) { data = { body: event.data ? event.data.text() : '' }; }
-  event.waitUntil(self.registration.showNotification(data.title || 'Juga', {
-    body: data.body || '', icon: 'assets/icon-192.png', tag: data.tag || 'juga', renotify: true,
-    data: { url: data.url || './#colis' }
-  }));
-});
-self.addEventListener('notificationclick', event => {
-  event.notification.close();
-  const target = new URL((event.notification.data && event.notification.data.url) || './', self.registration.scope).href;
-  event.waitUntil((async () => {
-    const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (const client of windows) {
-      if (client.url.startsWith(self.registration.scope)) {
-        await client.focus();
-        client.postMessage({ juga: 'go', page: 'colis' });
-        return;
-      }
-    }
-    await self.clients.openWindow(target);
+self.addEventListener('notificationclick', e => {
+  e.notification.close(); const to = new URL(e.notification.data?.url || './', self.registration.scope).href;
+  e.waitUntil((async () => {
+    for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) if (c.url.startsWith(self.registration.scope) && !c.url.includes('vitrine')) { await c.focus(); c.postMessage({ juga: 'go', page: /#colis/.test(to) ? 'colis' : 'accueil' }); return; }
+    await self.clients.openWindow(to);
   })());
 });

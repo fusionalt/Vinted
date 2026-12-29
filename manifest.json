@@ -1,16 +1,22 @@
 {
-  "name": "Juga · Gestion de revente",
+  "id": "./",
+  "name": "Juga, gestion de revente",
   "short_name": "Juga",
-  "description": "Stock, ventes, expéditions et budget pour la revente de seconde main.",
+  "description": "Stock, ventes, colis et budget pour la revente de seconde main.",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0d1015",
-  "theme_color": "#0d1015",
+  "background_color": "#1546d8",
+  "theme_color": "#e8edf8",
   "icons": [
-    {"src": "assets/icon-192.png", "type": "image/png", "sizes": "192x192"},
-    {"src": "assets/icon-512.png", "type": "image/png", "sizes": "512x512"},
-    {"src": "assets/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable"}
+    { "src": "assets/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "assets/icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "assets/icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ajouter un article", "url": "./#/article" },
+    { "name": "Colis à déposer", "url": "./#/colis" },
+    { "name": "Verdict d’achat", "url": "./#/acheter" }
   ]
 }
