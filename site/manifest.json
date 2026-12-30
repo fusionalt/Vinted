@@ -1,0 +1,23 @@
+{
+  "id": "./",
+  "name": "Juga, gestion de revente",
+  "short_name": "Juga",
+  "description": "Stock, ventes, colis et budget pour la revente de seconde main.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1546d8",
+  "theme_color": "#e8edf8",
+  "icons": [
+    { "src": "icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "icon-512.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "icon-maskable-512.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ],
+  "share_target": { "action": "./", "method": "GET", "params": { "title": "p_titre", "text": "p_texte", "url": "p_lien" } },
+  "shortcuts": [
+    { "name": "Ajouter un article", "url": "./#/article" },
+    { "name": "Colis à déposer", "url": "./#/colis" },
+    { "name": "Verdict d’achat", "url": "./#/acheter" }
+  ]
+}
