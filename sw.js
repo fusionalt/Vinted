@@ -1,11 +1,6 @@
 /* Hors ligne et notifications. Réseau d'abord : une mise à jour arrive dès la prochaine ouverture. */
-const prefix = 'fusiona-' + self.registration.scope + '-', cacheName = prefix + 'juga-10.1';
-const files = ['./', 'index.html', 'manifest.json', 'css/base.css', 'css/pages.css', 'js/main.js',
-  ...['actions', 'config', 'disk', 'look', 'model', 'router', 'store', 'util'].map(f => 'js/core/' + f + '.js'),
-  ...['charts', 'icons', 'motion', 'rail', 'ui'].map(f => 'js/ui/' + f + '.js'),
-  ...['article', 'auth', 'buy', 'home', 'money', 'parcels', 'planning', 'settings', 'stock', 'team'].map(f => 'js/pages/' + f + '.js'),
-  ...['chat', 'demo', 'jugia', 'labels', 'moments', 'palette', 'push', 'retro', 'scan', 'studio', 'tools'].map(f => 'js/features/' + f + '.js'),
-  'assets/juga-wordmark.png', 'assets/juga-wordmark-white.png', 'assets/favicon-32.png', 'assets/apple-touch-icon.png', 'assets/icon-192.png', 'assets/icon-512.png', 'assets/studio-oak.webp', 'assets/studio-carpet.webp', 'vitrine.html'];
+const prefix = 'fusiona-' + self.registration.scope + '-', cacheName = prefix + 'juga-10.2-court';
+const files = ['./', 'index.html', 'vitrine.html', 'manifest.json', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'studio-oak.webp', 'studio-carpet.webp'];
 const shell = new Set(files.map(f => new URL(f, self.registration.scope).href));
 const outside = /^https:\/\/(cdn\.jsdelivr\.net\/npm\/|fonts\.googleapis\.com\/|fonts\.gstatic\.com\/)/;
 
@@ -38,7 +33,7 @@ self.addEventListener('fetch', e => {
 
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'Juga', { body: d.body || '', icon: 'assets/icon-192.png', tag: d.tag || 'juga', renotify: true, data: { url: d.url || './#colis' } }));
+  e.waitUntil(self.registration.showNotification(d.title || 'Juga', { body: d.body || '', icon: 'icon-192.png', tag: d.tag || 'juga', renotify: true, data: { url: d.url || './#colis' } }));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close(); const to = new URL(e.notification.data?.url || './', self.registration.scope).href;
